@@ -1,0 +1,25 @@
+.job-parent-div {
+  width: 700px;
+  margin: 0 auto;
+  margin-top: 150px;
+}
+
+.profile-pic {
+  width: 60px;
+  height: 60px;
+  border-radius: 50px;
+}
+
+.job-title-p {
+  font-size: 30px;
+}
+
+.user-info {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-div {
+  display: flex;
+  align-items: end;
+}

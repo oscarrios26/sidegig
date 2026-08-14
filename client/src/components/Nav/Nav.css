@@ -1,0 +1,109 @@
+nav {
+  width: 100vw;
+  height: 70px;
+  background-color: rgb(59, 111, 176);
+  position: fixed;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-around;
+}
+
+.div-logo {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.logo {
+  color: white;
+  font-size: 4rem;
+  text-decoration: none;
+  margin-right: 30px;
+}
+
+.logo:hover {
+  cursor: pointer;
+}
+
+.auth-div {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-end;
+  width: 700px;
+  height: 100%;
+}
+
+.username {
+  display: flex;
+  height: 100%;
+  width: 200px;
+}
+
+.signout-btn {
+  border: none;
+  background-color: rgb(59, 111, 176);
+  color: #fff;
+  font-size: 15px;
+  margin-left: 10px;
+  width: 100px;
+}
+
+.signout-btn:hover {
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.location {
+  display: flex;
+  align-items: end;
+  color: #fff;
+  height: 100%;
+}
+
+.location-p {
+  font-size: 20px;
+  margin-bottom: 0px;
+}
+
+.user-p {
+  color: white;
+  font-size: 20px;
+  margin-top: 46px;
+}
+
+.fa-envelope {
+  font-size: 20px;
+  color: red;
+}
+
+.fa-heart {
+  font-size: 20px;
+}
+
+.nav-btn {
+  width: 100px;
+  background-color: rgb(59, 111, 176);
+  border: none;
+  color: white;
+  font-size: 15px;
+}
+
+.nav-btn:hover {
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.profile-icon:hover {
+  cursor: pointer;
+}
+
+.profile-pic-nav {
+  width: 30px;
+  height: 30px;
+  border-radius: 50px;
+}
+
+.profile-pic-nav:hover {
+  cursor: pointer;
+}
