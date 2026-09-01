@@ -1,9 +1,8 @@
 import "./Nav.css";
-import { NavLink, Link } from "react-router-dom";
+import { NavLink, Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import JobForm from "../JobForm/JobForm";
 import LogIn from "../LogIn/LogIn";
-import { useNavigate } from "react-router-dom";
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 
 export default function Nav({ user, userId, dateJoined, setTrigger, location, setUser, openLogIn, setOpenLogIn, logInModal, setLogInModal, reset, setRender, userPic }) {
@@ -17,15 +16,19 @@ export default function Nav({ user, userId, dateJoined, setTrigger, location, se
     navigate(`/profile/${userId}`);
   }
 
+  const handleHome = () => {
+    setTrigger(prev => !prev)
+  }
+
   const authenticatedOptions = (
     <div className="auth-div">
       <div className="username">
-        {user && <p className="user-p">Welcome, {user}</p>}
+        {user && <p className="user-p">Welcome, {user.email}</p>}
       </div>
       <Link to={`/${userId}/saved-jobs`}><button className="nav-btn">Saved <i class="fa fa-bookmark-o"></i></button></Link>
       <Link to={`/${userId}/inbox`}><button className="nav-btn">Inbox <i class="fa fa-envelope"></i></button></Link>
-      <JobForm userId={userId} userName={user} dateJoined={dateJoined} setRender={setRender} setTrigger={setTrigger} />
-      {userPic ? <img src={`${process.env.REACT_APP_WS_PREFIX}/${userPic}`} alt="profile-pic" className="profile-pic-nav" onClick={() => handleProfile()} /> : <AccountCircleIcon htmlColor="white" onClick={() => handleProfile()} className="profile-icon" />}
+      <JobForm user={user} dateJoined={dateJoined} setRender={setRender} setTrigger={setTrigger} />
+      {user && user.profile_picture ? <img src={`${process.env.REACT_APP_WS_PREFIX}/${user.profile_picture}`} alt="profile-pic" className="profile-pic-nav" onClick={() => handleProfile()} /> : <AccountCircleIcon htmlColor="white" onClick={() => handleProfile()} className="profile-icon" />}
 
       <button onClick={handleClick} className="signout-btn">
         Sign Out
@@ -36,7 +39,7 @@ export default function Nav({ user, userId, dateJoined, setTrigger, location, se
   return (
     <nav className="nav">
       <div className="div-logo">
-        <NavLink to="/home" className="logo">
+        <NavLink to="/home" className="logo" onClick={handleHome}>
           sidegig
         </NavLink>
         <div className="location">
@@ -44,8 +47,8 @@ export default function Nav({ user, userId, dateJoined, setTrigger, location, se
         </div>
       </div>
       <div className="div-login">
-        {user ? authenticatedOptions :
-          <LogIn user={user} setUser={setUser} openLogIn={openLogIn} setOpenLogIn={setOpenLogIn} logInModal={logInModal} setTrigger={setTrigger} setLogInModal={setLogInModal} reset={reset} />
+        {user && user.id ? authenticatedOptions :
+          <LogIn setUser={setUser} openLogIn={openLogIn} setOpenLogIn={setOpenLogIn} logInModal={logInModal} setTrigger={setTrigger} setLogInModal={setLogInModal} reset={reset} />
         }
       </div>
     </nav>

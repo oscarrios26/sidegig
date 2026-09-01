@@ -33,6 +33,7 @@ export default function Profile({ userLocation, user, setUser, userId, dateJoine
     const fetchJobs = async () => {
       try {
         const resp = await getUserJob(Number(id));
+        console.log(resp)
         resp.sort((a, b) => {
           return new Date(b.created_at) - new Date(a.created_at);
         });
@@ -59,7 +60,7 @@ export default function Profile({ userLocation, user, setUser, userId, dateJoine
     try {
       let deleteParams = {
         Bucket: "sidegig-images",
-        Key: `${userPic}`
+        Key: `${user.profile_picture}`
       };
 
       s3.deleteObject(deleteParams, function (err, data) {
@@ -78,20 +79,18 @@ export default function Profile({ userLocation, user, setUser, userId, dateJoine
       };
       const res = await s3.upload(params, function (error, data) {
         if (error) console.log(error)
-        console.log(`File uploaded successfully`)
       }).promise()
       if (res) {
         setFileName("")
         setDisable(true)
         setDisabledStyle({ opacity: '.5' })
         setLoading(false);
-        setTrigger((prev) => !prev)
-        await createPicture({
-          image_url: `${id}-${string}.jpeg`,
-          userId: id
+        await createPicture(id, {
+          profile_picture: `${id}-${string}.jpeg`,
         })
+        await deletePicture(user.id)
+        setTrigger((prev) => !prev)
       }
-      await deletePicture(id)
 
     } catch (error) {
       console.error("An error occurred:", error.message);
@@ -109,6 +108,11 @@ export default function Profile({ userLocation, user, setUser, userId, dateJoine
       console.error("An error occurred:", error.message);
     }
 
+  }
+
+
+  if (+id !== user.id) {
+    return navigate("/home")
   }
 
 
@@ -138,7 +142,16 @@ export default function Profile({ userLocation, user, setUser, userId, dateJoine
         <div className="user-jobs">
           {jobs.map((job, index) => (
             <div className="card" key={index}>
-              <div className="title-div"><p onClick={() => navigate(`../job/${id}`)} className="job-p">{job.title}</p>
+              <div>
+                {
+                  user.profile_picture ? <img src={`${process.env.REACT_APP_WS_PREFIX}/${user.profile_picture}`} alt="user-pic" className="user-pic" />
+                    :
+
+                    <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" alt="user-pic" className="user-pic" />
+                }
+                <p className="p-username">{user && user.email}</p>
+              </div>
+              <div className="title-div"><p onClick={() => navigate(`/job/${job.id}`)} className="job-p">{job.title}</p>
                 <button className="delete-btn" onClick={() => handleDelete(job.id)}>{spin ? <TailSpin
                   height="20px"
                   width="46px"

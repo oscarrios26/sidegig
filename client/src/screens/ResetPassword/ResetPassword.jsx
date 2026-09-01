@@ -1,12 +1,13 @@
 import "./ResetPassword.css"
 import Layout from "../../components/Layout/Layout";
 import { useState, useEffect } from "react";
-import { useParams } from 'react-router-dom';
-import { linkVerification, deleteLinkVerification, UpdatePassword } from "../../services/users";
+import { useParams, useNavigate } from 'react-router-dom';
+import { tokenVerification, updatePassword } from "../../services/users";
 import { TailSpin } from "react-loader-spinner";
 
-export default function ResetPassword(props) {
-  const { id } = useParams();
+export default function ResetPassword({ userLocation }) {
+  const { id, token } = useParams();
+  const navigate = useNavigate();
 
   const [verified, setVerified] = useState(false)
   const [password, setPassword] = useState('')
@@ -19,7 +20,7 @@ export default function ResetPassword(props) {
   useEffect(() => {
     const verifyUser = async () => {
       try {
-        const resp = await linkVerification(id)
+        const resp = await tokenVerification({ userId: id, token: token })
         if (resp.status === 200) {
           setVerified(true)
           setAsync(false)
@@ -38,13 +39,12 @@ export default function ResetPassword(props) {
       e.preventDefault()
       if (password === confirmPassword) {
         setLoading(true);
-        await Promise.all([UpdatePassword({ string: id, password: password }), deleteLinkVerification(id)]);
+        await updatePassword({ userId: id, token: token, password: password });
         setAsync(false)
         setVerified(false)
         setReset(!reset)
-        props.setTrigger((prev) => !prev)
         setLoading(false);
-
+        navigate("/home")
       } else {
         setErrorMessage("Passwords don't match.")
         setPassword('')
@@ -56,7 +56,7 @@ export default function ResetPassword(props) {
   }
 
   return (
-    <Layout location={props.userLocation} user={props.user} setUser={props.setUser} userId={props.userId} dateJoined={props.dateJoined} logInModal={props.logInModal} setTrigger={props.setTrigger} reset={reset} userPic={props.userPic}>
+    <Layout location={userLocation}>
       {
         async ?
           ""

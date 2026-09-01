@@ -18,7 +18,7 @@ export default function LogIn({ setUser, openLogIn, setOpenLogIn, setTrigger, lo
   const [passwordEye, setPasswordEye] = useState(false)
   const [credentials, setCredentials] = useState({
     password: "",
-    username: "",
+    email: "",
     isError: false,
     errorMsg: "",
   });
@@ -41,26 +41,25 @@ export default function LogIn({ setUser, openLogIn, setOpenLogIn, setTrigger, lo
     event.preventDefault();
     try {
       const userCredentials = {
-        username: credentials.username.toLowerCase(),
+        email: credentials.email,
         password: credentials.password
       }
       setLoading(true);
       const resp = await logIn(userCredentials)
       if (resp) {
-        setTrigger((prev) => !prev)
+        setLoading(false);
         setOpen(false)
         navigate("/home");
-        setLoading(false);
-      } else {
-        setCredentials({
-          isError: true,
-          errorMsg: "Invalid Credentials",
-          username: "",
-          password: "",
-        });
-        setLoading(false);
+        setTrigger((prev) => !prev)
       }
     } catch (error) {
+      setCredentials({
+        isError: true,
+        errorMsg: "Invalid Credentials",
+        email: "",
+        password: "",
+      });
+      setLoading(false);
       console.error("An error occurred:", error.message);
     }
   };
@@ -69,7 +68,7 @@ export default function LogIn({ setUser, openLogIn, setOpenLogIn, setTrigger, lo
     setOpen(!open)
     setCredentials({
       password: "",
-      username: "",
+      email: "",
       isError: false,
       errorMsg: "",
     })
@@ -114,11 +113,11 @@ export default function LogIn({ setUser, openLogIn, setOpenLogIn, setTrigger, lo
               <div className="div-errormsg"> {credentials.isError ? credentials.errorMsg : null}</div>
               <input
                 type="text"
-                placeholder="username"
+                placeholder="email"
                 className="text"
                 required
-                value={credentials.username}
-                name="username"
+                value={credentials.email}
+                name="email"
                 onChange={handleChange} />
               <div>
                 <input
@@ -147,7 +146,7 @@ export default function LogIn({ setUser, openLogIn, setOpenLogIn, setTrigger, lo
               </button>
             </form>
             <div className="sign-up-div">
-              Don't have an account? <SignUp setOpen={setOpen} setUser={setUser} />
+              Don't have an account? <SignUp setOpen={setOpen} setUser={setUser} setTrigger={setTrigger} />
             </div>
             <p className="p-password" onClick={handleOpenModal}>Forgot your password?</p>
           </div>

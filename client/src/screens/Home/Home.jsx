@@ -1,13 +1,12 @@
 import "./Home.css"
-import { savedJobs } from "../../services/users";
-import { getJobs, putJob } from "../../services/jobs";
 import { useEffect, useState } from "react";
-import { verifyUser } from "../../services/users";
+import { createSavedJob, verifyUser, errorLog } from "../../services/users";
+import { getJobs, putJob } from "../../services/jobs";
 import MessageModal from "../../components/MessageModal/MessageModal";
 import Layout from "../../components/Layout/Layout";
 import moment from "moment";
 
-export default function Home({ userLocation, user, setUser, userId, dateJoined, setTrigger, userPic }) {
+export default function Home({ userLocation, user, setUser, userId, dateJoined, setTrigger, userPic, trigger, home }) {
   const [jobs, setJobs] = useState([]);
   const [jobDescription, setJobDescription] = useState('')
   const [logInModal, setLogInModal] = useState(false)
@@ -24,16 +23,18 @@ export default function Home({ userLocation, user, setUser, userId, dateJoined, 
         });
         setJobs(resp);
       } catch (error) {
-        console.error("An error occurred:", error.message);
+        await errorLog({ error_message: `${error.message}`, user: user.id })
       }
     }
     fetchJobs()
-  }, [render])
+  }, [render, trigger, home])
 
   const handleClick = (job) => {
     setJobDescription(job)
     setMessage('')
     setIsDisabled({})
+    setRender(!render)
+    setTrigger(prev => !prev)
   }
 
   const handleSaveJob = async (job) => {
@@ -41,11 +42,10 @@ export default function Home({ userLocation, user, setUser, userId, dateJoined, 
       if (userId) {
         const resp = await verifyUser(userId);
         if (resp) {
-          await Promise.all([savedJobs({
-            ...job,
-            mainUserId: userId,
-            jobId: job.id
-          }), putJob(job.id, { is_saved: true })]);
+          await createSavedJob({
+            user: userId,
+            job_id: job.id
+          });
           setMessage('Job saved successfully.')
           setIsDisabled({ backgroundColor: '#cccccc', cursor: 'not-allowed', opacity: '0.7', color: '#666666', border: 'none' })
           setRender(!render)
@@ -54,7 +54,7 @@ export default function Home({ userLocation, user, setUser, userId, dateJoined, 
         setLogInModal(!logInModal)
       }
     } catch (error) {
-      console.error("An error occurred:", error.message);
+      await errorLog({ error_message: `${error.message}`, user: user.id })
     }
   }
 
@@ -81,10 +81,15 @@ export default function Home({ userLocation, user, setUser, userId, dateJoined, 
                 <p className="p-title">{jobDescription.title}</p>
                 <div className="div-profile">
                   <div>
-                    <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" alt="user-pic" className="user-pic" />
+                    {
+                      jobDescription.user.profile_picture ? <img src={`${process.env.REACT_APP_WS_PREFIX}/${jobDescription.user.profile_picture}`} alt="user-pic" className="user-pic" />
+                        :
+
+                        <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" alt="user-pic" className="user-pic" />
+                    }
                   </div>
                   <div className="div-username">
-                    <p className="p-username">{jobDescription.username}</p>
+                    <p className="p-username">{jobDescription && jobDescription.user.email}</p>
                     {dateJoined ? <p className="p-joineddate">Joined {(dateJoined)}</p>
                       :
                       <p className="p-joineddate">Joined {jobDescription.date_joined}</p>
@@ -100,8 +105,8 @@ export default function Home({ userLocation, user, setUser, userId, dateJoined, 
                 <p>{jobDescription.description}</p>
               </div>
               <div className="div-btn">
-                <MessageModal userId={userId} job={jobDescription} location={userLocation} user={user} setUser={setUser} dateJoined={dateJoined} setTrigger={setTrigger} />
-                {user ? jobDescription.is_saved ?
+                <MessageModal userId={userId} job={jobDescription} jobId={jobDescription.id} location={userLocation} user={user} setUser={setUser} dateJoined={dateJoined} setTrigger={setTrigger} setLogInModal={setLogInModal} />
+                {user && user.saved_jobs ? user.saved_jobs.some(job => job.id === jobDescription.id) ?
                   <button className="msg-btn" onClick={() => handleSaveJob(jobDescription)} disabled style={{ backgroundColor: '#cccccc', cursor: 'not-allowed', opacity: '0.7', color: '#666666', border: 'none' }}>Saved <i class="fa fa-bookmark-o"></i></button>
                   :
                   <button className="msg-btn" onClick={() => handleSaveJob(jobDescription)} style={isDisabled}>Save <i class="fa fa-bookmark-o"></i></button>
@@ -119,10 +124,15 @@ export default function Home({ userLocation, user, setUser, userId, dateJoined, 
                 <p className="p-title">{jobs[0].title}</p>
                 <div className="div-profile">
                   <div>
-                    <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" alt="user-pic" className="user-pic" />
+                    {
+                      jobs[0] && jobs[0].user.profile_picture ? <img src={`${process.env.REACT_APP_WS_PREFIX}/${jobs[0].user.profile_picture}`} alt="user-pic" className="user-pic" />
+                        :
+
+                        <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" alt="user-pic" className="user-pic" />
+                    }
                   </div>
                   <div className="div-username">
-                    <p className="p-username">{jobs[0].username}</p>
+                    <p className="p-username">{jobs[0] && jobs[0].user.email}</p>
                     {dateJoined ? <p className="p-joineddate">Joined {(dateJoined)}</p>
                       :
                       <p className="p-joineddate">Joined {jobs[0].date_joined}</p>
@@ -137,8 +147,8 @@ export default function Home({ userLocation, user, setUser, userId, dateJoined, 
                 <p>{jobs[0].description}</p>
               </div>
               <div className="div-btn">
-                <MessageModal userId={userId} jobId={jobs[0].id} job={jobDescription} location={userLocation} user={user} setUser={setUser} dateJoined={dateJoined} setTrigger={setTrigger} />
-                {user ? jobs[0].is_saved ?
+                <MessageModal userId={userId} jobId={jobs[0].id} job={jobDescription} location={userLocation} user={user} setUser={setUser} dateJoined={dateJoined} setTrigger={setTrigger} setLogInModal={setLogInModal} />
+                {user && user.saved_jobs ? user.saved_jobs.some(job => job.id === jobs[0].id) ?
                   <button className="msg-btn" disabled onClick={() => handleSaveJob(jobs[0])} style={{ backgroundColor: '#cccccc', cursor: 'not-allowed', opacity: '0.7', color: '#666666', border: 'none' }}>Saved  <i class="fa fa-bookmark-o"></i></button>
                   :
                   <button className="msg-btn" onClick={() => handleSaveJob(jobs[0])} style={isDisabled}>Save <i class="fa fa-bookmark-o"></i></button>

@@ -5,7 +5,7 @@ import { TailSpin } from "react-loader-spinner";
 import Modal from "react-modal";
 Modal.setAppElement("#root");
 
-export default function JobForm({ userId, userName, dateJoined, setRender }) {
+export default function JobForm({ user, dateJoined, setRender }) {
   const [modal, setModal] = useState(false)
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -14,12 +14,17 @@ export default function JobForm({ userId, userName, dateJoined, setRender }) {
     title: "",
     description: "",
     pay: "",
-    username: userName,
-    userId: userId,
-    date_joined: dateJoined,
+    user: {
+      id: user.id,
+      email: user.email,
+      first_name: user.first_name,
+      last_name: user.last_name,
+      profile_picture: user.profile_picture || ''
+    },
+    date_joined: user.date_joined,
     city: "",
     state: "",
-    zipCode: "",
+    zip_code: "",
   })
 
   const handleChange = (e) => {
@@ -41,7 +46,6 @@ export default function JobForm({ userId, userName, dateJoined, setRender }) {
     } catch (error) {
       setMyStyle({ color: "red" })
       setMessage("Internal error please try again later.")
-      console.error("An error occurred:", error.message);
     }
   };
 
@@ -165,8 +169,8 @@ export default function JobForm({ userId, userName, dateJoined, setRender }) {
                 type="text"
                 maxlength="5"
                 minLength="5"
-                value={jobPost.zipCode}
-                name="zipCode"
+                value={jobPost.zip_code}
+                name="zip_code"
                 className='form-text'
                 required
                 pattern="^[0-9]+$"

@@ -2,10 +2,10 @@ import api from "./apiConfig";
 
 export const getJobs = async () => {
   try {
-    const response = await api.get(`/jobs/`);
+    const response = await api.get(`/jobs/all-jobs/`);
     return response.data;
   } catch (error) {
-    console.error("An error occurred:", error.message);
+    throw error
   }
 };
 
@@ -14,7 +14,7 @@ export const deleteJob = async (id) => {
     const response = await api.delete(`/jobs/${id}/`);
     return response.data;
   } catch (error) {
-    console.error("An error occurred:", error.message);
+    throw error
   }
 };
 
@@ -23,16 +23,18 @@ export const getJob = async (id) => {
     const response = await api.get(`/jobs/${id}/`);
     return response.data;
   } catch (error) {
-    console.error("An error occurred:", error.message);
+    throw error
   }
 };
 
-export const getUserJob = async (id) => {
+export const getUserJob = async (userId) => {
   try {
-    const response = await api.get(`/job/${id}/`);
+    const response = await api.get(`/jobs/user-jobs/`, {
+      params: { user_id: userId }
+    });
     return response.data;
   } catch (error) {
-    console.error("An error occurred:", error.message);
+    throw error
   }
 };
 
@@ -41,7 +43,7 @@ export const putJob = async (id, credentials) => {
     const response = await api.patch(`/jobs/${id}/`, credentials);
     return response.data;
   } catch (error) {
-    console.error("An error occurred:", error.message);
+    throw error
   }
 };
 
@@ -50,69 +52,49 @@ export const postJob = async (credentials) => {
     const response = await api.post(`/jobs/`, credentials);
     return response.data;
   } catch (error) {
-    console.error("An error occurred:", error.message);
-  }
-};
-
-export const getJobDetails = async (id) => {
-  try {
-    const response = await api.get(`/job/${id}/`);
-    return response.data;
-  } catch (error) {
-    console.error("An error occurred:", error.message);
+    throw error
   }
 };
 
 export const postMessage = async (credentials) => {
   try {
-    const response = await api.post(`/job-messages/`, credentials);
+    const response = await api.post(`/messages/`, credentials);
     return response.data;
   } catch (error) {
-    console.error("An error occurred:", error.message);
-  }
-};
-
-export const getAllMessages = async () => {
-  try {
-    const response = await api.get(`/job-messages/`);
-    return response.data;
-  } catch (error) {
-    console.error("An error occurred:", error.message);
-  }
-};
-
-export const getMessages = async (userId) => {
-  try {
-    const response = await api.get(`/job-messages/${userId}/`);
-    return response.data;
-  } catch (error) {
-    console.error("An error occurred:", error.message);
+    throw error
   }
 };
 
 export const getMyMessages = async (userId) => {
   try {
-    const response = await api.get(`/my-messages/${userId}/`);
+    const response = await api.get(`/messages/`);
     return response.data;
   } catch (error) {
-    console.error("An error occurred:", error.message);
+    throw error
   }
 };
 
-export const getMessagesByUsername = async (username) => {
+export const getMessagesByJobId = async (conversationId) => {
   try {
-    const response = await api.get(`messages-username/${username}/`);
+    const response = await api.get(`/messages/by-conversation/${conversationId}/`);
     return response.data;
   } catch (error) {
-    console.error("An error occurred:", error.message);
+    throw error
   }
 };
 
-export const getMessagesByMainUser = async (username) => {
-  try {
-    const response = await api.get(`messages-mainuser/${username}/`);
-    return response.data;
-  } catch (error) {
-    console.error("An error occurred:", error.message);
-  }
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -13,31 +13,28 @@ import Job from "./screens/Job/Job";
 import Profile from "./screens/Profile/Profile";
 
 function App() {
-  const [user, setUser] = useState("");
+  const [user, setUser] = useState({});
   const [userLocation, setUserLocation] = useState({});
   const [userId, setUserId] = useState("");
   const [userPic, setUserPic] = useState("");
   const [dateJoined, setDateJoined] = useState("");
   const [render, setRender] = useState(false);
   const [trigger, setTrigger] = useState(false);
+  const [home, setHome] = useState(false);
 
   useEffect(() => {
     if (localStorage.getItem("token")) {
       const fetchUser = async () => {
-        const token = JSON.stringify(localStorage.getItem("token"));
+        const token = localStorage.getItem("token");
         const decoded = jwtDecode(token);
-        const resp = await verifyUser(decoded.user_id);
+        const resp = await verifyUser();
         if (resp) {
-          setUser(resp.username);
+          setUser(resp);
           let date = new Date(resp.date_joined);
           date = date.toUTCString();
           date = date.slice(7, 16);
           setDateJoined(date);
           setUserId(decoded.user_id);
-          const pic = await getPicture(decoded.user_id)
-          if (pic) {
-            setUserPic(`${pic}`)
-          }
         }
       };
       fetchUser();
@@ -83,7 +80,9 @@ function App() {
               userId={userId}
               dateJoined={dateJoined}
               setTrigger={setTrigger}
+              trigger={trigger}
               userPic={userPic}
+              home={home}
             />
           }
         />
@@ -117,7 +116,7 @@ function App() {
           }
         />
         <Route
-          path="/:userId/saved-jobs"
+          path="/:id/saved-jobs"
           element={
             <SavedJobs
               userLocation={userLocation}
@@ -126,6 +125,8 @@ function App() {
               userId={userId}
               dateJoined={dateJoined}
               userPic={userPic}
+              setTrigger={setTrigger}
+              setHome={setHome}
             />
           }
         />
@@ -143,16 +144,10 @@ function App() {
           }
         />
         <Route
-          path="/email-verification/:id"
+          path="/reset-password/:id/:token"
           element={
             <ResetPassword
               userLocation={userLocation}
-              user={user}
-              setUser={setUser}
-              userId={userId}
-              dateJoined={dateJoined}
-              setTrigger={setTrigger}
-              userPic={userPic}
             />
           }
         />

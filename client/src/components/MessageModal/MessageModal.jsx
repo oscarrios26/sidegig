@@ -6,38 +6,17 @@ import { verifyUser } from '../../services/users';
 import { TailSpin } from "react-loader-spinner";
 
 Modal.setAppElement("#root");
-export default function MessageModal({ userId, job, user }) {
+export default function MessageModal({ userId, job, user, setLogInModal, jobId }) {
   const [openModal, setOpenModal] = useState(false)
   const [openLogIn, setOpenLogIn] = useState(false)
   const [isActive, setIsActive] = useState(false)
-  const [credentials, setCredentials] = useState({});
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setCredentials({
-      userId: userId,
-      jobId: job.id,
-      postUserId: job.userId,
-      message: "",
-      username: job.username,
-      mainUsername: user,
-      conversationId: "",
-      isError: false,
-      errorMsg: "",
-    })
-  }, [job, user, userId])
-
-  function generateRandomSevenDigitNumber() {
-    const min = 1000000;
-    const max = 9999999;
-    credentials.conversationId = Math.floor(Math.random() * (max - min + 1)) + min;
-  }
-  generateRandomSevenDigitNumber();
+  const [message, setMessage] = useState({})
 
 
   const handleChange = (e) => {
-    setCredentials({
-      ...credentials,
+    setMessage({
+      job_id: jobId,
       [e.target.name]: e.target.value
     });
   };
@@ -46,10 +25,9 @@ export default function MessageModal({ userId, job, user }) {
     event.preventDefault();
     try {
       setLoading(true)
-      await postMessage(credentials);
+      await postMessage(message);
       setOpenModal(!openModal)
       setIsActive(!isActive);
-      credentials.message = ''
       setLoading(false)
     } catch (error) {
       console.error("An error occurred:", error.message);
@@ -63,7 +41,7 @@ export default function MessageModal({ userId, job, user }) {
         setOpenModal(!openModal)
 
       } else {
-        setOpenLogIn(!openLogIn)
+        setLogInModal(prev => !prev)
       }
     }
     catch (error) {
@@ -73,7 +51,7 @@ export default function MessageModal({ userId, job, user }) {
 
   const handleExit = () => {
     setOpenModal(!openModal)
-    credentials.message = ''
+    message.body = ''
   }
 
 
@@ -88,7 +66,7 @@ export default function MessageModal({ userId, job, user }) {
               <p className='p-send-message'>Send Message</p>
             </div>
             <div className='textarea'>
-              <textarea rows="7" cols="40" placeholder="Your Message (I'm interested in this job)" autoFocus value={credentials.message} name="message" onChange={handleChange} />
+              <textarea rows="7" cols="40" placeholder="Your Message (I'm interested in this job)" autoFocus value={message.body} name="body" onChange={handleChange} />
             </div>
             <button className="message-btn">{loading ? <TailSpin
               height="23px"

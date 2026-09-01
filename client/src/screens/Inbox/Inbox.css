@@ -1,4 +1,4 @@
-.inbox-parent-div{
+.inbox-parent-div {
   display: flex;
   max-width: 1500px;
   margin: 0 auto;
@@ -6,46 +6,56 @@
   min-height: 90vh;
 }
 
-.inbox-main-div{
+.inbox-main-div {
   display: flex;
   width: 100%;
 }
 
-.inbox-username-div{
+.inbox-username-div {
   display: flex;
   flex-direction: column;
   width: 25%;
   border: 1px solid #101213;
   border-radius: 5px;
-  box-shadow: rgba(0,0,0,0.35) 0px 5px 15px;
+  box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
 }
 
-.inbox-message-div{
+.inbox-message-div {
   display: flex;
   flex-direction: column;
   align-items: center;
+  position: relative;
   width: 50%;
   margin: 0px 20px;
   border: 1px solid #101213;
   border-radius: 5px;
-  box-shadow: rgba(0,0,0,0.35) 0px 5px 15px;
+  box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
 }
 
-.inbox-job-div{
+.inbox-job-div {
   display: flex;
   flex-direction: column;
   width: 25%;
   border: 1px solid #101213;
   border-radius: 5px;
-  box-shadow: rgba(0,0,0,0.35) 0px 5px 15px;
+  box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
 }
 
-.message-list-div{
+.message-list-div {
   border: .5px solid #949494;
   display: flex;
 }
 
-.inbox-user-pic{
+.job-message {
+  display: flex;
+  justify-content: space-between;
+}
+
+.message-list-div:hover {
+  cursor: pointer;
+}
+
+.inbox-user-pic {
   width: 45px;
   height: 45px;
   border-radius: 50%;
@@ -53,24 +63,108 @@
   margin-top: 5px;
 }
 
-.p-moment{
+.p-moment {
   font-size: 12px;
 }
 
-.messages-feed-div{
+.messages-feed-div {
   width: 100%;
-  height: 100%;
+  height: 80%;
+  overflow-y: scroll;
 }
 
-.p-message{
+.p-message {
   padding-left: 20px;
 }
 
-.textarea-div{
-
-display: flex;
+.textarea-div {
+  display: flex;
+  justify-content: center;
+  position: absolute;
+  bottom: 100px;
+  left: 0;
+  width: 100%;
+  height: 60px;
+  box-sizing: border-box;
+  resize: none;
 }
 
-.inbox-username{
+.inbox-username {
   font-size: 15px;
+}
+
+.text-area {
+  width: 350px;
+}
+
+.text-area::placeholder {
+  font-size: 20px;
+}
+
+.inbox-btn {
+  background-color: rgb(59, 111, 176);
+  color: white;
+  font-size: 20px;
+}
+
+.inbox-btn:hover {
+  cursor: pointer;
+}
+
+/* --- Base Message Container --- */
+.job-message {
+  display: flex;
+  flex-direction: column;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  margin: 12px 10px;
+}
+
+.p-message {
+  padding: 10px 20px;
+  border-radius: 20px;
+  max-width: 70%;
+  font-size: 16px;
+  line-height: 1.4;
+  margin-bottom: 4px;
+  word-wrap: break-word;
+}
+
+.job-message p:last-child {
+  color: #8e8e93;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+/* --- YOUR MESSAGES (Sent - Right Side) --- */
+.job-message.sent {
+  align-items: flex-end;
+}
+
+.job-message.sent .p-message {
+  background-color: #007aff;
+  /* iMessage Blue */
+  color: white;
+  border-bottom-right-radius: 5px;
+  /* Tail on right */
+}
+
+.job-message.sent p:last-child {
+  margin-right: 5px;
+}
+
+/* --- OTHER PERSON MESSAGES (Received - Left Side) --- */
+.job-message.received {
+  align-items: flex-start;
+}
+
+.job-message.received .p-message {
+  background-color: #e9e9eb;
+  /* iMessage Gray */
+  color: black;
+  border-bottom-left-radius: 5px;
+  /* Tail on left */
+}
+
+.job-message.received p:last-child {
+  margin-left: 5px;
 }

@@ -30,14 +30,12 @@ nav {
   display: flex;
   justify-content: flex-start;
   align-items: flex-end;
-  width: 700px;
   height: 100%;
 }
 
 .username {
   display: flex;
   height: 100%;
-  width: 200px;
 }
 
 .signout-btn {
@@ -69,7 +67,6 @@ nav {
 .user-p {
   color: white;
   font-size: 20px;
-  margin-top: 46px;
 }
 
 .fa-envelope {

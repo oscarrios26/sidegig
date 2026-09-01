@@ -8,7 +8,7 @@ Modal.setAppElement("#root");
 
 export default function ResetPasswordModal({ resetModal, setResetModal }) {
   const [loading, setLoading] = useState(false);
-  const [email, setEmail] = useState({})
+  const [email, setEmail] = useState('')
   const [modalMsg, setModalMsg] = useState(false)
 
   const handleExitModal = () => {
@@ -20,7 +20,7 @@ export default function ResetPasswordModal({ resetModal, setResetModal }) {
     event.preventDefault();
     try {
       setLoading(true)
-      await resetPasswordVerification(email);
+      await resetPasswordVerification({ email: email });
       setResetModal(!resetModal)
       setModalMsg(!modalMsg)
       setLoading(false)
@@ -44,7 +44,7 @@ export default function ResetPasswordModal({ resetModal, setResetModal }) {
               className="text"
               required
               value={email.email}
-              onChange={(event) => setEmail({ email: event.target.value })}
+              onChange={(event) => setEmail(event.target.value)}
               name="email" />
             <button className="reset-btn">{loading ? <TailSpin
               height="23px"

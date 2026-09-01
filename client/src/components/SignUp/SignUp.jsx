@@ -5,14 +5,15 @@ import { TailSpin } from "react-loader-spinner";
 import Modal from "react-modal";
 
 Modal.setAppElement("#root");
-export default function SignUp({ setOpen, setUser }) {
+export default function SignUp({ setOpen, setUser, setTrigger }) {
   const [modal, setModal] = useState(false)
   const [loading, setLoading] = useState(false);
   const [passwordEye, setPasswordEye] = useState(false)
   const [credentials, setCredentials] = useState({
+    first_name: "",
+    last_name: "",
     email: "",
     password: "",
-    username: "",
     isError: false,
     errorMsg: "",
   });
@@ -28,15 +29,18 @@ export default function SignUp({ setOpen, setUser }) {
     event.preventDefault();
     try {
       setLoading(true);
-      await signUp(credentials);
-      window.location.reload()
+      const resp = await signUp(credentials);
+      if(resp){
       setLoading(false);
+      setTrigger(prev => !prev)
+      }
     } catch (error) {
       if (error.response.data.message === "email already exist.") {
         setCredentials({
           email: "",
           password: "",
-          username: "",
+          first_name: "",
+          last_name: "",
           isError: true,
           errorMsg: error.response.data.message
         })
@@ -44,7 +48,8 @@ export default function SignUp({ setOpen, setUser }) {
         setCredentials({
           email: "",
           password: "",
-          username: "",
+          first_name: "",
+          last_name: "",
           isError: true,
           errorMsg: "username already exist."
         })
@@ -59,7 +64,7 @@ export default function SignUp({ setOpen, setUser }) {
   }
 
   function showPassword() {
-    let input = document.getElementById("email-input-signup");
+    let input = document.getElementById("password-input-signup");
     if (input.type === "password") {
       input.type = "text";
       setPasswordEye(true)
@@ -68,6 +73,12 @@ export default function SignUp({ setOpen, setUser }) {
       setPasswordEye(false)
     }
   }
+
+    const pass = credentials.password;
+
+  const isLongEnough = pass.length >= 8;
+  const hasNumber = /[0-9]/.test(pass);
+  const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(pass);
 
 
   return (
@@ -81,12 +92,22 @@ export default function SignUp({ setOpen, setUser }) {
           <form className="flex-form-signup" onSubmit={onSignUp}>
             <p className="p-signup">Sign Up</p>
             <div className="sign-up-error"><p>{credentials.isError ? credentials.errorMsg : ""}</p></div>
-            <input
+            <input 
               type="text"
-              placeholder="username"
+              placeholder="first name"
               className="signup-text"
-              value={credentials.username}
-              name="username"
+              value={credentials.first_name}
+              name="first_name"
+              required
+              maxlength="30"
+              onChange={handleChange}
+            />
+            <input 
+              type="text"
+              placeholder="last name"
+              className="signup-text"
+              value={credentials.last_name}
+              name="last_name"
               required
               maxlength="30"
               onChange={handleChange}
@@ -102,16 +123,30 @@ export default function SignUp({ setOpen, setUser }) {
               onChange={handleChange}
             />
             <div>
-              <input
-                type="password"
-                placeholder="password"
-                id="email-input-signup"
-                className="signup-text"
-                value={credentials.password}
-                name="password"
-                required
-                maxlength="30"
-                onChange={handleChange} />
+   <input 
+        type="password" 
+        placeholder="Password" 
+        id="password-input-signup" 
+        className="signup-text" 
+        value={pass} 
+        name="password" 
+        required 
+        maxLength="30" 
+        onChange={handleChange} 
+      />
+      <div className="password-requirements" style={{ fontSize: '14px', marginTop: '8px' }}>
+        <div style={{ color: isLongEnough ? 'green' : 'red' }}>
+          {isLongEnough ? '✓' : '✗'} Minimum 15 characters ({pass.length}/30)
+        </div>
+        <div style={{ color: hasNumber ? 'green' : 'red' }}>
+          {hasNumber ? '✓' : '✗'} Contains at least 1 number
+        </div>
+        <div style={{ color: hasSpecial ? 'green' : 'red' }}>
+          {hasSpecial ? '✓' : '✗'} Contains at least 1 special character
+        </div>
+      </div>
+    </div>
+    <div>
               {passwordEye ?
                 <i class="fa fa-eye-slash su-eye" onClick={showPassword}></i>
                 :

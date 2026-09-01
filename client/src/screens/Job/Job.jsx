@@ -23,6 +23,7 @@ export default function Job({ userLocation, user, setUser, userId, dateJoined, s
         }
         setTrigger((prev) => !prev)
         const resp = await getJob(id);
+        console.log(resp)
         setJob(resp);
         setLoading(false)
       } catch (error) {
@@ -30,14 +31,14 @@ export default function Job({ userLocation, user, setUser, userId, dateJoined, s
       }
     }
     fetchJobs()
-  }, [trigger])
+  }, [])
 
   return (
     <Layout location={userLocation} user={user} setUser={setUser} userId={userId} dateJoined={dateJoined} setTrigger={setTrigger} userPic={userPic}>
 
       <div className="job-parent-div">
         <div>
-          <p className="job-title-p">{job.title}</p>
+          <p className="job-title-p">{job && job.title}</p>
           <div className="user-info">
             <div>
               <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" alt="user-pic" className="profile-pic" />
@@ -59,7 +60,7 @@ export default function Job({ userLocation, user, setUser, userId, dateJoined, s
           <p>{job.description}</p>
         </div>
         <div className="btn-div">
-          {user === job.username ?
+          {user.id === job.user ?
             ""
             :
             loading ?
