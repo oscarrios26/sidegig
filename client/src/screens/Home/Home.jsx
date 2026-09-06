@@ -6,11 +6,11 @@ import MessageModal from "../../components/MessageModal/MessageModal";
 import Layout from "../../components/Layout/Layout";
 import moment from "moment";
 
-export default function Home({ userLocation, user, setUser, userId, dateJoined, setTrigger, userPic, trigger, home }) {
+export default function Home({ userLocation, user, setUser, setTrigger, trigger }) {
   const [jobs, setJobs] = useState([]);
   const [jobDescription, setJobDescription] = useState('')
   const [logInModal, setLogInModal] = useState(false)
-  const [message, setMessage] = useState('')
+  const [savedMessage, setSavedMessage] = useState('')
   const [isDisabled, setIsDisabled] = useState({})
   const [render, setRender] = useState(false)
 
@@ -27,26 +27,24 @@ export default function Home({ userLocation, user, setUser, userId, dateJoined, 
       }
     }
     fetchJobs()
-  }, [render, trigger, home])
+  }, [render, trigger])
 
   const handleClick = (job) => {
     setJobDescription(job)
-    setMessage('')
+    setSavedMessage('')
     setIsDisabled({})
-    setRender(!render)
-    setTrigger(prev => !prev)
   }
 
   const handleSaveJob = async (job) => {
     try {
-      if (userId) {
-        const resp = await verifyUser(userId);
+      if (user) {
+        const resp = await verifyUser(user.id);
         if (resp) {
           await createSavedJob({
-            user: userId,
+            user: user.id,
             job_id: job.id
           });
-          setMessage('Job saved successfully.')
+          setSavedMessage('Job saved successfully.')
           setIsDisabled({ backgroundColor: '#cccccc', cursor: 'not-allowed', opacity: '0.7', color: '#666666', border: 'none' })
           setRender(!render)
         }
@@ -59,11 +57,11 @@ export default function Home({ userLocation, user, setUser, userId, dateJoined, 
   }
 
   return (
-    <Layout location={userLocation} user={user} setUser={setUser} userId={userId} dateJoined={dateJoined} setTrigger={setTrigger} logInModal={logInModal} setLogInModal={setLogInModal} setRender={setRender} userPic={userPic}>
+    <Layout location={userLocation} user={user} setUser={setUser} setTrigger={setTrigger} logInModal={logInModal} setLogInModal={setLogInModal} setRender={setRender} >
       <div className="home-flex-container">
         <div className="job-title">
           {jobs.map((job) => (
-            <div className="card" onClick={() => handleClick(job)}>
+            <div className="card" key={job.id} onClick={() => handleClick(job)}>
               <div className="title">{job.title}</div>
               <h4 className="pay">${job.pay}</h4>
               <div className="location-div">
@@ -90,10 +88,13 @@ export default function Home({ userLocation, user, setUser, userId, dateJoined, 
                   </div>
                   <div className="div-username">
                     <p className="p-username">{jobDescription && jobDescription.user.email}</p>
-                    {dateJoined ? <p className="p-joineddate">Joined {(dateJoined)}</p>
-                      :
-                      <p className="p-joineddate">Joined {jobDescription.date_joined}</p>
-                    }
+                    {<p className="p-joineddate">
+                      Joined {new Date(jobDescription.created_at).toLocaleDateString(undefined, {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric'
+                      })}
+                    </p>}
 
                   </div>
                 </div>
@@ -105,16 +106,22 @@ export default function Home({ userLocation, user, setUser, userId, dateJoined, 
                 <p>{jobDescription.description}</p>
               </div>
               <div className="div-btn">
-                <MessageModal userId={userId} job={jobDescription} jobId={jobDescription.id} location={userLocation} user={user} setUser={setUser} dateJoined={dateJoined} setTrigger={setTrigger} setLogInModal={setLogInModal} />
-                {user && user.saved_jobs ? user.saved_jobs.some(job => job.id === jobDescription.id) ?
-                  <button className="msg-btn" onClick={() => handleSaveJob(jobDescription)} disabled style={{ backgroundColor: '#cccccc', cursor: 'not-allowed', opacity: '0.7', color: '#666666', border: 'none' }}>Saved <i class="fa fa-bookmark-o"></i></button>
+                {user && user.id === jobDescription.user.id ? ""
                   :
-                  <button className="msg-btn" onClick={() => handleSaveJob(jobDescription)} style={isDisabled}>Save <i class="fa fa-bookmark-o"></i></button>
-                  :
-                  <button className="msg-btn" onClick={() => handleSaveJob(jobDescription)} style={isDisabled}>Save <i class="fa fa-bookmark-o"></i></button>
+                  <>
+                    <MessageModal job={jobDescription} jobId={jobDescription.id} location={userLocation} user={user} setUser={setUser} setTrigger={setTrigger} setLogInModal={setLogInModal} />
+                    {user && user.saved_jobs ? user.saved_jobs.some(job => job.id === jobDescription.id) ?
+                      <button className="msg-btn" onClick={() => handleSaveJob(jobDescription)} disabled style={{ backgroundColor: '#cccccc', cursor: 'not-allowed', opacity: '0.7', color: '#666666', border: 'none' }}>Saved <i class="fa fa-bookmark-o"></i></button>
+                      :
+                      <button className="msg-btn" onClick={() => handleSaveJob(jobDescription)} style={isDisabled}>Save <i className="fa fa-bookmark-o"></i></button>
+                      :
+                      <button className="msg-btn" onClick={() => handleSaveJob(jobDescription)} style={isDisabled}>Save <i className="fa fa-bookmark-o"></i></button>
+                    }
+                  </>
                 }
 
-                <p className="saved-job-message">{message}</p>
+
+                <p className="saved-job-message">{savedMessage}</p>
               </div>
             </>
             :
@@ -133,10 +140,13 @@ export default function Home({ userLocation, user, setUser, userId, dateJoined, 
                   </div>
                   <div className="div-username">
                     <p className="p-username">{jobs[0] && jobs[0].user.email}</p>
-                    {dateJoined ? <p className="p-joineddate">Joined {(dateJoined)}</p>
-                      :
-                      <p className="p-joineddate">Joined {jobs[0].date_joined}</p>
-                    }
+                    {<p className="p-joineddate">
+                      Joined: {new Date(jobs[0].created_at).toLocaleDateString(undefined, {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric'
+                      })}
+                    </p>}
                   </div>
                 </div>
                 <p className="p-pay">pay: ${jobs[0].pay}</p>
@@ -147,15 +157,22 @@ export default function Home({ userLocation, user, setUser, userId, dateJoined, 
                 <p>{jobs[0].description}</p>
               </div>
               <div className="div-btn">
-                <MessageModal userId={userId} jobId={jobs[0].id} job={jobDescription} location={userLocation} user={user} setUser={setUser} dateJoined={dateJoined} setTrigger={setTrigger} setLogInModal={setLogInModal} />
-                {user && user.saved_jobs ? user.saved_jobs.some(job => job.id === jobs[0].id) ?
-                  <button className="msg-btn" disabled onClick={() => handleSaveJob(jobs[0])} style={{ backgroundColor: '#cccccc', cursor: 'not-allowed', opacity: '0.7', color: '#666666', border: 'none' }}>Saved  <i class="fa fa-bookmark-o"></i></button>
-                  :
-                  <button className="msg-btn" onClick={() => handleSaveJob(jobs[0])} style={isDisabled}>Save <i class="fa fa-bookmark-o"></i></button>
-                  :
-                  <button className="msg-btn" onClick={() => handleSaveJob(jobs[0])} style={isDisabled}>Save <i class="fa fa-bookmark-o"></i></button>
+                {user && user.id === jobs[0].user.id ?
+                  "" :
+                  <><MessageModal jobId={jobs[0].id} job={jobDescription} location={userLocation} user={user} setUser={setUser} setTrigger={setTrigger} setLogInModal={setLogInModal} />
+                    {user && user.saved_jobs ? user.saved_jobs.some(job => job.id === jobs[0].id) ?
+                      <button className="msg-btn" disabled onClick={() => handleSaveJob(jobs[0])} style={{ backgroundColor: '#cccccc', cursor: 'not-allowed', opacity: '0.7', color: '#666666', border: 'none' }}>Saved  <i class="fa fa-bookmark-o"></i></button>
+                      :
+                      <button className="msg-btn" onClick={() => handleSaveJob(jobs[0])} style={isDisabled}>Save <i className="fa fa-bookmark-o"></i></button>
+                      :
+                      <button className="msg-btn" onClick={() => handleSaveJob(jobs[0])} style={isDisabled}>Save <i className="fa fa-bookmark-o"></i></button>
+                    }
+                  </>
                 }
-                <p className="saved-job-message">{message}</p>
+
+
+
+                <p className="saved-job-message">{savedMessage}</p>
               </div>
             </>
 

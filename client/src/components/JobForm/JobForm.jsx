@@ -5,7 +5,7 @@ import { TailSpin } from "react-loader-spinner";
 import Modal from "react-modal";
 Modal.setAppElement("#root");
 
-export default function JobForm({ user, dateJoined, setRender }) {
+export default function JobForm({ user, setRender }) {
   const [modal, setModal] = useState(false)
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -76,7 +76,7 @@ export default function JobForm({ user, dateJoined, setRender }) {
                 name="title"
                 className='form-text'
                 required
-                maxlength="150"
+                maxLength="150"
                 onChange={handleChange} />
               <input
                 type="text"
@@ -85,7 +85,7 @@ export default function JobForm({ user, dateJoined, setRender }) {
                 name="description"
                 className='form-text'
                 required
-                maxlength="300"
+                maxLength="300"
                 onChange={handleChange} />
               <input
                 type="text"
@@ -162,12 +162,12 @@ export default function JobForm({ user, dateJoined, setRender }) {
                 name="city"
                 className='form-text'
                 required
-                maxlength="15"
+                maxLength="15"
                 onChange={handleChange} />
               <input
                 placeholder="zip-code"
                 type="text"
-                maxlength="5"
+                maxLength="5"
                 minLength="5"
                 value={jobPost.zip_code}
                 name="zip_code"

@@ -1,11 +1,11 @@
 import "./SignUp.css";
 import { useState } from "react";
-import { signUp } from "../../services/users";
+import { signUp, errorLog } from "../../services/users";
 import { TailSpin } from "react-loader-spinner";
 import Modal from "react-modal";
 
 Modal.setAppElement("#root");
-export default function SignUp({ setOpen, setUser, setTrigger }) {
+export default function SignUp({ setOpen, setTrigger }) {
   const [modal, setModal] = useState(false)
   const [loading, setLoading] = useState(false);
   const [passwordEye, setPasswordEye] = useState(false)
@@ -30,9 +30,9 @@ export default function SignUp({ setOpen, setUser, setTrigger }) {
     try {
       setLoading(true);
       const resp = await signUp(credentials);
-      if(resp){
-      setLoading(false);
-      setTrigger(prev => !prev)
+      if (resp) {
+        setLoading(false);
+        setTrigger(prev => !prev)
       }
     } catch (error) {
       if (error.response.data.message === "email already exist.") {
@@ -55,6 +55,7 @@ export default function SignUp({ setOpen, setUser, setTrigger }) {
         })
       }
       setLoading(false);
+      await errorLog({ error_message: ` sign-up screen : ${error.message}` })
     }
   };
 
@@ -74,8 +75,7 @@ export default function SignUp({ setOpen, setUser, setTrigger }) {
     }
   }
 
-    const pass = credentials.password;
-
+  const pass = credentials.password;
   const isLongEnough = pass.length >= 8;
   const hasNumber = /[0-9]/.test(pass);
   const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(pass);
@@ -87,29 +87,29 @@ export default function SignUp({ setOpen, setUser, setTrigger }) {
         <button className="sign-up-btn" onClick={() => setModal(!modal)}>Sign up</button>
       </div>
       <div>
-        <Modal isOpen={modal} className="parent-modal-div">
+        <Modal isOpen={modal} className="parent-modal-signup">
           <div className="exit-signup" onClick={handleClick}>X</div>
           <form className="flex-form-signup" onSubmit={onSignUp}>
             <p className="p-signup">Sign Up</p>
             <div className="sign-up-error"><p>{credentials.isError ? credentials.errorMsg : ""}</p></div>
-            <input 
+            <input
               type="text"
               placeholder="first name"
               className="signup-text"
               value={credentials.first_name}
               name="first_name"
               required
-              maxlength="30"
+              maxLength="30"
               onChange={handleChange}
             />
-            <input 
+            <input
               type="text"
               placeholder="last name"
               className="signup-text"
               value={credentials.last_name}
               name="last_name"
               required
-              maxlength="30"
+              maxLength="30"
               onChange={handleChange}
             />
             <input
@@ -119,39 +119,37 @@ export default function SignUp({ setOpen, setUser, setTrigger }) {
               value={credentials.email}
               name="email"
               required
-              maxlength="30"
+              maxLength="30"
               onChange={handleChange}
             />
             <div>
-   <input 
-        type="password" 
-        placeholder="Password" 
-        id="password-input-signup" 
-        className="signup-text" 
-        value={pass} 
-        name="password" 
-        required 
-        maxLength="30" 
-        onChange={handleChange} 
-      />
-      <div className="password-requirements" style={{ fontSize: '14px', marginTop: '8px' }}>
-        <div style={{ color: isLongEnough ? 'green' : 'red' }}>
-          {isLongEnough ? '✓' : '✗'} Minimum 15 characters ({pass.length}/30)
-        </div>
-        <div style={{ color: hasNumber ? 'green' : 'red' }}>
-          {hasNumber ? '✓' : '✗'} Contains at least 1 number
-        </div>
-        <div style={{ color: hasSpecial ? 'green' : 'red' }}>
-          {hasSpecial ? '✓' : '✗'} Contains at least 1 special character
-        </div>
-      </div>
-    </div>
-    <div>
+              <input
+                type="password"
+                placeholder="Password"
+                id="password-input-signup"
+                className="signup-text"
+                value={pass}
+                name="password"
+                required
+                maxLength="30"
+                onChange={handleChange}
+              />
               {passwordEye ?
-                <i class="fa fa-eye-slash su-eye" onClick={showPassword}></i>
+                <i className="fa fa-eye-slash su-eye" onClick={showPassword}></i>
                 :
-                <i class="fa fa-eye su-eye" onClick={showPassword}></i>
+                <i className="fa fa-eye su-eye" onClick={showPassword}></i>
               }
+              <div className="password-requirements" style={{ fontSize: '14px', marginTop: '8px' }}>
+                <div style={{ color: isLongEnough ? 'green' : 'red' }}>
+                  {isLongEnough ? '✓' : '✗'} Minimum 15 characters ({pass.length}/30)
+                </div>
+                <div style={{ color: hasNumber ? 'green' : 'red' }}>
+                  {hasNumber ? '✓' : '✗'} Contains at least 1 number
+                </div>
+                <div style={{ color: hasSpecial ? 'green' : 'red' }}>
+                  {hasSpecial ? '✓' : '✗'} Contains at least 1 special character
+                </div>
+              </div>
             </div>
 
             <button className="signup-button">{loading ? <div className="sign-up-spinner">

@@ -216,6 +216,7 @@ class PasswordResetViewSet(viewsets.ViewSet):
                 )
             
             user.set_password(new_password)
+            user.reset_token = "" 
             user.save()
             
             return Response(

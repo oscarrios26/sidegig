@@ -2,28 +2,19 @@ import "./Job.css"
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getJob } from "../../services/jobs";
-import { verifyUser } from "../../services/users";
 import Layout from "../../components/Layout/Layout";
 import MessageModal from "../../components/MessageModal/MessageModal";
 
-export default function Job({ userLocation, user, setUser, userId, dateJoined, setTrigger, trigger, userPic }) {
+export default function Job({ userLocation, user, setUser, setTrigger, trigger }) {
   const { id } = useParams();
-  const [logIn, setLogIn] = useState(false)
   const [job, setJob] = useState({})
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchJobs = async () => {
       try {
-        const verify = await verifyUser(userId);
-        if (verify) {
-          setLogIn(true)
-        } else {
-          setLogIn(false)
-        }
-        setTrigger((prev) => !prev)
+        setLoading(true);
         const resp = await getJob(id);
-        console.log(resp)
         setJob(resp);
         setLoading(false)
       } catch (error) {
@@ -34,43 +25,51 @@ export default function Job({ userLocation, user, setUser, userId, dateJoined, s
   }, [])
 
   return (
-    <Layout location={userLocation} user={user} setUser={setUser} userId={userId} dateJoined={dateJoined} setTrigger={setTrigger} userPic={userPic}>
+    <Layout location={userLocation} user={user} setUser={setUser} setTrigger={setTrigger}>
+      {loading ?
 
-      <div className="job-parent-div">
-        <div>
-          <p className="job-title-p">{job && job.title}</p>
-          <div className="user-info">
-            <div>
-              <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" alt="user-pic" className="profile-pic" />
-            </div>
-            <div>
-              <p>{job.username}</p>
-              {dateJoined ? <p>Joined {(dateJoined)}</p>
-                :
-                <p>Joined {job.date_joined}</p>
+        <div className="loading-div">
+        </div>
+        :
+        <div className="job-parent-div">
+          <div>
+            <p className="job-title-p">{job && job.title}</p>
+            <div className="user-info">
+              <div>{
+                job && job.user && job.user.profile_picture ? <img src={`${process.env.REACT_APP_WS_PREFIX}/${job.user.profile_picture}`} alt="user-pic" className="user-pic" /> :
+                  <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" alt="user-pic" className="profile-pic" />
               }
+              </div>
+              <div>
+                <p>{job.username}</p>
+                {job && (
+                  <p className="post-date">
+                    Posted: {new Date(job.created_at).toLocaleDateString(undefined, {
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric'
+                    })}
+                  </p>
+                )}
 
+              </div>
             </div>
+            <p>pay: ${job.pay}</p>
+            <p>{`${job.city}, ${job.state}`}</p>
           </div>
-          <p>pay: ${job.pay}</p>
-          <p>{`${job.city}, ${job.state}`}</p>
-        </div>
-        <hr />
-        <div>
-          <p>{job.description}</p>
-        </div>
-        <div className="btn-div">
-          {user.id === job.user ?
-            ""
-            :
-            loading ?
+          <hr />
+          <div>
+            <p>{job.description}</p>
+          </div>
+          <div className="btn-div">
+            {job.user && job.user.id === user.id ?
               ""
               :
-              logIn && <MessageModal userId={userId} job={job} user={user} />
-          }
+              <MessageModal job={job} user={user} />
+            }
+          </div>
         </div>
-      </div>
-
+      }
     </Layout>
   )
 }

@@ -6,9 +6,8 @@ import { verifyUser } from '../../services/users';
 import { TailSpin } from "react-loader-spinner";
 
 Modal.setAppElement("#root");
-export default function MessageModal({ userId, job, user, setLogInModal, jobId }) {
+export default function MessageModal({ job, user, setLogInModal, jobId }) {
   const [openModal, setOpenModal] = useState(false)
-  const [openLogIn, setOpenLogIn] = useState(false)
   const [isActive, setIsActive] = useState(false)
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({})
@@ -36,8 +35,8 @@ export default function MessageModal({ userId, job, user, setLogInModal, jobId }
 
   const handleClick = async () => {
     try {
-      if (userId) {
-        await verifyUser(userId);
+      if (user) {
+        await verifyUser(user.id);
         setOpenModal(!openModal)
 
       } else {

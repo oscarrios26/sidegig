@@ -11,12 +11,12 @@
   text-decoration: underline;
 }
 
-.parent-modal-div {
+.parent-modal-signup {
   border: 1px solid #101213;
   background-color: white;
   border-radius: 5px;
   width: 400px;
-  height: 480px;
+  height: 580px;
   display: flex;
   flex-direction: column;
   justify-content: center;

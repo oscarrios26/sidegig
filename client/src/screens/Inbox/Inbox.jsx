@@ -4,7 +4,7 @@ import { getMyMessages, postMessage, getMessagesByJobId } from "../../services/j
 import moment from "moment";
 import "./Inbox.css"
 
-export default function Inbox(props) {
+export default function Inbox({ user, setUser, userLocation }) {
   const [inbox, setInbox] = useState([])
   const [messages, setMessages] = useState([])
   const [jobDetails, setJobDetails] = useState({})
@@ -17,7 +17,6 @@ export default function Inbox(props) {
     const fetchMessages = async () => {
       try {
         const resp = await getMyMessages();
-        console.log(resp)
         setInbox(resp);
       } catch (error) {
         // await errorLog({ error_message: `${error.message}`, user: user.id })
@@ -66,13 +65,13 @@ export default function Inbox(props) {
   };
 
   return (
-    <Layout location={props.userLocation} user={props.user} setUser={props.setUser} userId={props.userId} dateJoined={props.dateJoined} >
+    <Layout location={userLocation} user={user} setUser={setUser}>
       <div className="inbox-parent-div">
         <div className="inbox-main-div">
           <div className="inbox-username-div">
             {
               inbox.map((message) => (
-                <div className="message-list-div" onClick={() => handleClick(message)}>
+                <div className="message-list-div" key={message.id} onClick={() => handleClick(message)}>
                   {message.chatting_with && message.chatting_with.profile_picture ? <img src={`${process.env.REACT_APP_WS_PREFIX}/${message.chatting_with.profile_picture}`} alt="profile-pic" className="profile-pic-nav" />
                     :
                     <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" alt="" className="inbox-user-pic" />
@@ -95,7 +94,7 @@ export default function Inbox(props) {
             <div ref={divRef} className="messages-feed-div">
               {
                 messages.messages && messages.messages.map((msg) => (
-                  <div className={`job-message ${msg.sender.id === Number(props.userId) ? 'sent' : 'received'}`}>
+                  <div key={messages.messages.id} className={`job-message ${msg.sender.id === Number(user.id) ? 'sent' : 'received'}`}>
                     <p className="p-message">{msg.body}</p>
                     <p>{formatShortDate(msg.created_at)}</p>
                   </div>
@@ -115,7 +114,8 @@ export default function Inbox(props) {
                     <p className="job-title-p">{jobDetails && jobDetails.title}</p>
                     <div className="user-info">
                       <div>
-                        <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" alt="user-pic" className="profile-pic" />
+                        {user && user.profile_picture ? <img src={`${process.env.REACT_APP_WS_PREFIX}/${user.profile_picture}`} alt="user-pic" className="user-pic" /> :
+                          <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" alt="user-pic" className="profile-pic" />}
                       </div>
                       <div>
                         <p>{jobDetails.email}</p>

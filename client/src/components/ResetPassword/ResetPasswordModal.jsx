@@ -32,9 +32,7 @@ export default function ResetPasswordModal({ resetModal, setResetModal }) {
   return (
     <div>
       <Modal isOpen={resetModal} className="reset-modal-div">
-        <div className="exit-reset-div">
-          <button className="exit-reset" onClick={handleExitModal}>X</button>
-        </div>
+        <button className="exit-reset" onClick={handleExitModal}>X</button>
         <div className="modal-div-reset">
           <form className="credentials-form-reset" onSubmit={handleSubmit}>
             <p className="reset-title">Reset Password</p>
@@ -60,10 +58,8 @@ export default function ResetPasswordModal({ resetModal, setResetModal }) {
       </Modal>
 
       <Modal isOpen={modalMsg} className="modal-msg">
-        <div className="exit-reset-div">
-          <button className="exit-msg" onClick={() => setModalMsg(!modalMsg)}>X</button>
-        </div>
         <div className="modal-div-reset">
+          <button className="exit-msg" onClick={() => setModalMsg(!modalMsg)}>X</button>
           <p className='reset-msg'>Reset Link Sent</p>
         </div>
       </Modal>

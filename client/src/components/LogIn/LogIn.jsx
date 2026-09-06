@@ -1,6 +1,6 @@
 import "./LogIn.css"
 import { useState, useEffect } from "react";
-import { logIn } from "../../services/users";
+import { logIn, errorLog } from "../../services/users";
 import { useNavigate } from "react-router-dom";
 import { TailSpin } from "react-loader-spinner";
 import Modal from "react-modal";
@@ -9,7 +9,7 @@ import ResetPasswordModal from "../ResetPassword/ResetPasswordModal";
 
 Modal.setAppElement("#root");
 
-export default function LogIn({ setUser, openLogIn, setOpenLogIn, setTrigger, logInModal, setLogInModal, reset }) {
+export default function LogIn({ openLogIn, setOpenLogIn, setTrigger, logInModal, setLogInModal, reset }) {
   const navigate = useNavigate();
 
   const [open, setOpen] = useState(false)
@@ -60,7 +60,7 @@ export default function LogIn({ setUser, openLogIn, setOpenLogIn, setTrigger, lo
         password: "",
       });
       setLoading(false);
-      console.error("An error occurred:", error.message);
+      await errorLog({ error_message: `log-in screen: ${error.message}`, user: credentials.email })
     }
   };
 
@@ -99,9 +99,7 @@ export default function LogIn({ setUser, openLogIn, setOpenLogIn, setTrigger, lo
 
   return (
     <>
-      <div onClick={() => setOpen(!open)}>
-        <h3 className="log-in">Log In</h3>
-      </div>
+      <button className="log-in" onClick={() => setOpen(!open)}>Log In</button>
       <div>
         <Modal isOpen={open} className="parent-modal-div">
           <div className="exitlogin-div">
@@ -110,7 +108,7 @@ export default function LogIn({ setUser, openLogIn, setOpenLogIn, setTrigger, lo
           <div className="modal-div">
             <form className="credentials-form" onSubmit={onLogIn}>
               <p className="login-title">Sign In</p>
-              <div className="div-errormsg"> {credentials.isError ? credentials.errorMsg : null}</div>
+              <div className="div-errormsg"> {credentials.isError ? credentials.errorMsg : ""}</div>
               <input
                 type="text"
                 placeholder="email"
@@ -130,9 +128,9 @@ export default function LogIn({ setUser, openLogIn, setOpenLogIn, setTrigger, lo
                   name="password"
                   onChange={handleChange} />
                 {passwordEye ?
-                  <i class="fa fa-eye-slash eye" onClick={showPassword}></i>
+                  <i className="fa fa-eye-slash eye" onClick={showPassword}></i>
                   :
-                  <i class="fa fa-eye eye" onClick={showPassword}></i>
+                  <i className="fa fa-eye eye" onClick={showPassword}></i>
                 }
               </div>
               <button className="logIn-btn">{loading ? <TailSpin
@@ -146,7 +144,7 @@ export default function LogIn({ setUser, openLogIn, setOpenLogIn, setTrigger, lo
               </button>
             </form>
             <div className="sign-up-div">
-              Don't have an account? <SignUp setOpen={setOpen} setUser={setUser} setTrigger={setTrigger} />
+              Don't have an account? <SignUp setOpen={setOpen} setTrigger={setTrigger} />
             </div>
             <p className="p-password" onClick={handleOpenModal}>Forgot your password?</p>
           </div>

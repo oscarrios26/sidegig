@@ -7,6 +7,14 @@ nav {
   z-index: 100;
   display: flex;
   justify-content: space-around;
+  align-items: flex-end;
+}
+
+
+.div-login {
+  display: flex;
+  align-items: flex-end;
+  gap: 15px;
 }
 
 .div-logo {
@@ -28,14 +36,20 @@ nav {
 
 .auth-div {
   display: flex;
-  justify-content: flex-start;
   align-items: flex-end;
-  height: 100%;
+  gap: 15px;
 }
 
 .username {
   display: flex;
+  align-items: flex-end;
   height: 100%;
+}
+
+.user-p {
+  margin: 0;
+  color: white;
+  font-size: 20px;
 }
 
 .signout-btn {
@@ -62,11 +76,6 @@ nav {
 .location-p {
   font-size: 20px;
   margin-bottom: 0px;
-}
-
-.user-p {
-  color: white;
-  font-size: 20px;
 }
 
 .fa-envelope {

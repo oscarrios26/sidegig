@@ -6,7 +6,7 @@ import Layout from "../../components/Layout/Layout"
 import moment from "moment";
 import "./SavedJobs.css"
 
-export default function SavedJobs({ userLocation, user, setUser, userId, dateJoined, jobs, descriptionText, userPic, setTrigger, setHome }) {
+export default function SavedJobs({ userLocation, user, setUser, jobs, descriptionText }) {
   const navigate = useNavigate();
   const { id } = useParams();
   const [savedJob, setSavedJob] = useState([])
@@ -25,12 +25,14 @@ export default function SavedJobs({ userLocation, user, setUser, userId, dateJoi
     fetchUser();
   }, [id, render])
 
-  const handleDelete = async (id, jobId) => {
+  const handleDelete = async (id) => {
     try {
-      await Promise.all([deleteSavedJob(id), putJob(jobId, { is_saved: false })]);
-      setRerender(!render)
-      setTrigger(prev => !prev)
-      setHome(prev => !prev)
+      const resp = await deleteSavedJob(id)
+      if (resp) {
+        setRerender(prev => !prev)
+      }
+
+
     } catch (error) {
       console.error("An error occurred:", error.message);
     }
@@ -42,7 +44,7 @@ export default function SavedJobs({ userLocation, user, setUser, userId, dateJoi
 
 
   return (
-    <Layout location={userLocation} user={user} setUser={setUser} userId={userId} dateJoined={dateJoined} jobs={jobs} descriptionText={descriptionText} userPic={userPic}>
+    <Layout location={userLocation} user={user} setUser={setUser} jobs={jobs} descriptionText={descriptionText}>
       <div className="main-div">
         <p className="p-saved-jobs">Saved Jobs</p>
         {!savedJob.length ?
@@ -50,21 +52,21 @@ export default function SavedJobs({ userLocation, user, setUser, userId, dateJoi
           :
           savedJob.map((job) => (
             <>
-              <div className="card-div">
+              <div key={job.id} className="card-div">
                 <div className="saved-jobs-userpic">{
                   job.user.profile_picture ?
-                    <img src={`${process.env.REACT_APP_WS_PREFIX}/${user.profile_picture}`} alt="user-pic" className="user-pic" />
+                    <img src={`${process.env.REACT_APP_WS_PREFIX}/${job.user.profile_picture}`} alt="user-pic" className="user-pic" />
                     :
                     <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" alt="user-pic" className="user-pic" />
                 }
                 </div>
-                <div className="saved-jobs-div" onClick={() => handleClick(job.job_id)}>
+                <div className="saved-jobs-div" onClick={() => handleClick(job.id)}>
                   <p className="p-job-title">{job.title}</p>
                   <p className="p-job-city">{job.city}, {job.state}</p>
                   <p className="p-job-date">{`Saved on ${moment(job.saved_at).format('LL')}`}</p>
                 </div>
                 <div className="trash-div">
-                  <i class="fa fa-trash-o" onClick={() => handleDelete(job.id, job.job_id)}></i>
+                  <i className="fa fa-trash-o" onClick={() => handleDelete(job.id)}></i>
                 </div>
               </div>
               <hr width="90%" className="hr-jobs" />

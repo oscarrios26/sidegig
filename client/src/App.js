@@ -1,44 +1,31 @@
-import "./App.css";
 import { Routes, Route } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { verifyUser, getPicture } from "./services/users";
+import { verifyUser, getPicture, errorLog } from "./services/users";
 import { jwtDecode } from "jwt-decode";
 import Home from "./screens/Home/Home";
 import SavedJobs from "./screens/SavedJobs/SavedJobs";
 import Inbox from "./screens/Inbox/Inbox";
 import axios from "axios";
 import ResetPassword from "./screens/ResetPassword/ResetPassword";
-import SignOut from "./components/SignOut/SignOut";
 import Job from "./screens/Job/Job";
 import Profile from "./screens/Profile/Profile";
 
 function App() {
   const [user, setUser] = useState({});
   const [userLocation, setUserLocation] = useState({});
-  const [userId, setUserId] = useState("");
-  const [userPic, setUserPic] = useState("");
-  const [dateJoined, setDateJoined] = useState("");
   const [render, setRender] = useState(false);
   const [trigger, setTrigger] = useState(false);
-  const [home, setHome] = useState(false);
 
   useEffect(() => {
-    if (localStorage.getItem("token")) {
-      const fetchUser = async () => {
-        const token = localStorage.getItem("token");
-        const decoded = jwtDecode(token);
-        const resp = await verifyUser();
-        if (resp) {
-          setUser(resp);
-          let date = new Date(resp.date_joined);
-          date = date.toUTCString();
-          date = date.slice(7, 16);
-          setDateJoined(date);
-          setUserId(decoded.user_id);
-        }
-      };
-      fetchUser();
-    }
+    const fetchUser = async () => {
+      try {
+        const payload = await verifyUser();
+        payload ? setUser(payload) : setUser(null);
+      } catch (error) {
+        await errorLog({ error_message: `${error.message}`, user: user.id })
+      }
+    };
+    fetchUser();
 
     const getUserLocation = () => {
       if ("geolocation" in navigator) {
@@ -54,16 +41,21 @@ function App() {
     };
     getUserLocation();
     const fetchJobs = async (lat, lng) => {
-      const userLocation = await axios.get(
-        `https://geocode.maps.co/reverse?lat=${lat}&lon=${lng}&api_key=${process.env.REACT_APP_LOCATION_API_KEY}`
-      );
-      setUserLocation({
-        country: userLocation.data.address.country,
-        state: userLocation.data.address.state,
-        county: userLocation.data.address.county,
-        city: userLocation.data.address.city,
-        postcode: userLocation.data.address.postcode,
-      });
+      try {
+        const userLocation = await axios.get(
+          `https://geocode.maps.co/reverse?lat=${lat}&lon=${lng}&api_key=${process.env.REACT_APP_LOCATION_API_KEY}`
+        );
+        setUserLocation({
+          country: userLocation.data.address.country,
+          state: userLocation.data.address.state,
+          county: userLocation.data.address.county,
+          city: userLocation.data.address.city,
+          postcode: userLocation.data.address.postcode,
+        });
+      } catch (error) {
+        await errorLog({ error_message: `${error.message}`, user: user.id })
+      }
+
     };
   }, [render, trigger]);
 
@@ -77,12 +69,8 @@ function App() {
               userLocation={userLocation}
               user={user}
               setUser={setUser}
-              userId={userId}
-              dateJoined={dateJoined}
               setTrigger={setTrigger}
               trigger={trigger}
-              userPic={userPic}
-              home={home}
             />
           }
         />
@@ -93,11 +81,8 @@ function App() {
               userLocation={userLocation}
               user={user}
               setUser={setUser}
-              userId={userId}
-              dateJoined={dateJoined}
               setTrigger={setTrigger}
               trigger={trigger}
-              userPic={userPic}
             />
           }
         />
@@ -108,11 +93,8 @@ function App() {
               userLocation={userLocation}
               user={user}
               setUser={setUser}
-              userId={userId}
-              dateJoined={dateJoined}
               setTrigger={setTrigger}
-              trigger={trigger}
-              userPic={userPic} />
+              trigger={trigger} />
           }
         />
         <Route
@@ -122,11 +104,7 @@ function App() {
               userLocation={userLocation}
               user={user}
               setUser={setUser}
-              userId={userId}
-              dateJoined={dateJoined}
-              userPic={userPic}
               setTrigger={setTrigger}
-              setHome={setHome}
             />
           }
         />
@@ -137,9 +115,6 @@ function App() {
               userLocation={userLocation}
               user={user}
               setUser={setUser}
-              userId={userId}
-              dateJoined={dateJoined}
-              userPic={userPic}
             />
           }
         />
@@ -148,16 +123,6 @@ function App() {
           element={
             <ResetPassword
               userLocation={userLocation}
-            />
-          }
-        />
-        <Route
-          path="/sign-out"
-          element={
-            <SignOut
-              setUser={setUser}
-              setUserId={setUserId}
-              setRender={setRender}
             />
           }
         />

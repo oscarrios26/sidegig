@@ -72,8 +72,12 @@ export const getUsers = async () => {
 
 export const verifyUser = async () => {
   try {
-    const res = await api.get(`/users/verify/`);
-    return res.data;
+    const token = localStorage.getItem('token')
+    if (token) {
+      const res = await api.get(`/users/verify/`);
+      return res.data;
+    }
+    return null
   } catch (error) {
     throw error
   }
@@ -119,15 +123,6 @@ export const createPicture = async (userId, credentials) => {
 export const getPicture = async (userId) => {
   try {
     const response = await api.get(`/user-picture/${userId}`);
-    return response.data;
-  } catch (error) {
-    throw error
-  }
-};
-
-export const deletePicture = async (userId) => {
-  try {
-    const response = await api.delete(`/users/${userId}/profile-picture/`);
     return response.data;
   } catch (error) {
     throw error

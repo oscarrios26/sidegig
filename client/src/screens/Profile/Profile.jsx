@@ -1,6 +1,6 @@
 import "./Profile.css"
 import { getUserJob, deleteJob } from "../../services/jobs";
-import { createPicture, deletePicture } from "../../services/users";
+import { createPicture } from "../../services/users";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { TailSpin } from "react-loader-spinner";
@@ -10,7 +10,7 @@ import moment from "moment";
 import randomstring from "randomstring"
 import AWS from 'aws-sdk'
 
-export default function Profile({ userLocation, user, setUser, userId, dateJoined, setTrigger, userPic }) {
+export default function Profile({ userLocation, user, setUser, setTrigger }) {
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -33,7 +33,6 @@ export default function Profile({ userLocation, user, setUser, userId, dateJoine
     const fetchJobs = async () => {
       try {
         const resp = await getUserJob(Number(id));
-        console.log(resp)
         resp.sort((a, b) => {
           return new Date(b.created_at) - new Date(a.created_at);
         });
@@ -58,39 +57,54 @@ export default function Profile({ userLocation, user, setUser, userId, dateJoine
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      let deleteParams = {
-        Bucket: "sidegig-images",
-        Key: `${user.profile_picture}`
-      };
+      setLoading(true);
 
-      s3.deleteObject(deleteParams, function (err, data) {
-        if (err) console.log(err, err.stack);
-        else console.log(data);
-      })
+
+      if (user.profile_picture && user.profile_picture.trim() !== "") {
+        let deleteParams = {
+          Bucket: "sidegig-images",
+          Key: `${user.profile_picture}`
+        };
+
+        try {
+          await s3.deleteObject(deleteParams).promise();
+        } catch (s3DeleteError) {
+          console.warn("Could not delete old S3 object:", s3DeleteError.message);
+        }
+      }
+
+
+
       const string = randomstring.generate({
         length: 12,
         charset: 'alphabetic'
       });
-      setLoading(true);
+
+      const newFileName = `${id}-${string}.jpeg`;
+
       const params = {
         Bucket: 'sidegig-images',
-        Key: `${id}-${string}.jpeg`,
+        Key: newFileName,
         Body: profilePic
       };
-      const res = await s3.upload(params, function (error, data) {
+
+      const res = await s3.upload(params, async function (error, data) {
         if (error) console.log(error)
       }).promise()
+
       if (res) {
-        setFileName("")
-        setDisable(true)
-        setDisabledStyle({ opacity: '.5' })
-        setLoading(false);
-        await createPicture(id, {
-          profile_picture: `${id}-${string}.jpeg`,
+        await createPicture(user.id, {
+          profile_picture: newFileName,
         })
-        await deletePicture(user.id)
-        setTrigger((prev) => !prev)
+
       }
+      setFileName("")
+      setDisable(true)
+      setDisabledStyle({ opacity: '.5' })
+      setLoading(false);
+      setTrigger(prev => !prev)
+      setRender(prev => !prev)
+
 
     } catch (error) {
       console.error("An error occurred:", error.message);
@@ -117,7 +131,7 @@ export default function Profile({ userLocation, user, setUser, userId, dateJoine
 
 
   return (
-    <Layout location={userLocation} user={user} setUser={setUser} userId={userId} dateJoined={dateJoined} setTrigger={setTrigger} userPic={userPic} setRender={setRender}>
+    <Layout location={userLocation} user={user} setUser={setUser} setTrigger={setTrigger} setRender={setRender}>
       <div className="profile-parent">
         <div className="user-picture">
           <div className="image-div">
@@ -140,8 +154,8 @@ export default function Profile({ userLocation, user, setUser, userId, dateJoine
           </div>
         </div>
         <div className="user-jobs">
-          {jobs.map((job, index) => (
-            <div className="card" key={index}>
+          {jobs.map((job) => (
+            <div className="card" key={job.id}>
               <div>
                 {
                   user.profile_picture ? <img src={`${process.env.REACT_APP_WS_PREFIX}/${user.profile_picture}`} alt="user-pic" className="user-pic" />
