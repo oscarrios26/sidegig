@@ -2,7 +2,7 @@ import "./ResetPassword.css"
 import Layout from "../../components/Layout/Layout";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from 'react-router-dom';
-import { tokenVerification, updatePassword } from "../../services/users";
+import { tokenVerification, updatePassword, errorLog } from "../../services/users";
 import { TailSpin } from "react-loader-spinner";
 
 export default function ResetPassword({ userLocation }) {
@@ -15,7 +15,6 @@ export default function ResetPassword({ userLocation }) {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [async, setAsync] = useState(true);
-  const [reset, setReset] = useState(false);
 
   useEffect(() => {
     const verifyUser = async () => {
@@ -26,9 +25,9 @@ export default function ResetPassword({ userLocation }) {
           setAsync(false)
         }
       } catch (error) {
-        setAsync(false)
         setVerified(false)
-        console.error("An error occurred:", error.message);
+        setAsync(false)
+        await errorLog({ error_message: ` tokenVerification: ${error.message}`, user: id })
       }
     }
     verifyUser()
@@ -39,19 +38,19 @@ export default function ResetPassword({ userLocation }) {
       e.preventDefault()
       if (password === confirmPassword) {
         setLoading(true);
-        await updatePassword({ userId: id, token: token, password: password });
-        setAsync(false)
-        setVerified(false)
-        setReset(!reset)
-        setLoading(false);
-        navigate("/home")
+        const resp = await updatePassword({ userId: id, token: token, password: password });
+        if (resp) {
+          setVerified(false)
+          setLoading(false);
+          navigate("/home")
+        }
       } else {
         setErrorMessage("Passwords don't match.")
         setPassword('')
         setConfirmPassword('')
       }
     } catch (error) {
-      console.error("An error occurred:", error.message);
+      await errorLog({ error_message: ` updatePassword: ${error.message}`, user: id })
     }
   }
 
@@ -59,7 +58,7 @@ export default function ResetPassword({ userLocation }) {
     <Layout location={userLocation}>
       {
         async ?
-          ""
+          null
           :
           verified ?
             <div className="reset-pass-div">

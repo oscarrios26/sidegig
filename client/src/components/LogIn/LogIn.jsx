@@ -60,7 +60,7 @@ export default function LogIn({ openLogIn, setOpenLogIn, setTrigger, logInModal,
         password: "",
       });
       setLoading(false);
-      await errorLog({ error_message: `log-in screen: ${error.message}`, user: credentials.email })
+      await errorLog({ error_message: `logIn: ${error.message}`, user: credentials.email })
     }
   };
 

@@ -1,6 +1,7 @@
 import Layout from "../../components/Layout/Layout"
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { getMyMessages, postMessage, getMessagesByJobId } from "../../services/jobs"
+import { errorLog } from "../../services/users";
 import moment from "moment";
 import "./Inbox.css"
 
@@ -11,15 +12,16 @@ export default function Inbox({ user, setUser, userLocation }) {
   const [message, setMessage] = useState({})
   const [textarea, setTextArea] = useState('')
   const [isOpen, setIsOpen] = useState(false)
-  const divRef = useRef()
 
   useEffect(() => {
     const fetchMessages = async () => {
       try {
         const resp = await getMyMessages();
-        setInbox(resp);
+        if (resp) {
+          setInbox(resp);
+        }
       } catch (error) {
-        // await errorLog({ error_message: `${error.message}`, user: user.id })
+        await errorLog({ error_message: `getMyMessages: ${error.message}`, user: user.id })
       }
     }
     fetchMessages()
@@ -27,10 +29,17 @@ export default function Inbox({ user, setUser, userLocation }) {
 
 
   const handleClick = async (job) => {
-    setJobDetails(job.job)
-    const resp = await getMessagesByJobId(job.conversation_id)
-    setMessages(resp)
-    setIsOpen(true)
+    try {
+      setJobDetails(job.job)
+      const resp = await getMessagesByJobId(job.conversation_id)
+      if (resp) {
+        setMessages(resp)
+        setIsOpen(true)
+      }
+    } catch (error) {
+      await errorLog({ error_message: `getMessagesByJobId: ${error.message}`, user: user.id })
+    }
+
   }
 
   const handleChange = (e) => {
@@ -44,12 +53,14 @@ export default function Inbox({ user, setUser, userLocation }) {
   const handleSubmit = async (e) => {
     e.preventDefault()
     try {
-      await postMessage(message)
-      const resp = await getMessagesByJobId(message.conversation_id)
-      setMessages(resp)
-      setTextArea('')
+      const resp = await postMessage(message)
+      if (resp) {
+        const resp = await getMessagesByJobId(message.conversation_id)
+        setMessages(resp)
+        setTextArea('')
+      }
     } catch (error) {
-      console.log(error.message)
+      await errorLog({ error_message: `getMessagesByJobId: ${error.message}`, user: user.id })
     }
   }
 
@@ -91,7 +102,7 @@ export default function Inbox({ user, setUser, userLocation }) {
 
               </div>
             </form>}
-            <div ref={divRef} className="messages-feed-div">
+            <div lassName="messages-feed-div">
               {
                 messages.messages && messages.messages.map((msg) => (
                   <div key={messages.messages.id} className={`job-message ${msg.sender.id === Number(user.id) ? 'sent' : 'received'}`}>
@@ -101,9 +112,6 @@ export default function Inbox({ user, setUser, userLocation }) {
 
                 ))
               }
-
-
-
             </div>
           </div>
           <div className="inbox-job-div">
@@ -130,7 +138,6 @@ export default function Inbox({ user, setUser, userLocation }) {
                   </div>
                 </div>
             }
-
           </div>
         </div>
       </div>

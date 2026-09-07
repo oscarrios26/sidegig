@@ -13,7 +13,6 @@ import Profile from "./screens/Profile/Profile";
 function App() {
   const [user, setUser] = useState({});
   const [userLocation, setUserLocation] = useState({});
-  const [render, setRender] = useState(false);
   const [trigger, setTrigger] = useState(false);
 
   useEffect(() => {
@@ -22,7 +21,7 @@ function App() {
         const payload = await verifyUser();
         payload ? setUser(payload) : setUser(null);
       } catch (error) {
-        await errorLog({ error_message: `${error.message}`, user: user.id })
+        await errorLog({ error_message: `verifyUser :${error.message}`, user: user.id })
       }
     };
     fetchUser();
@@ -57,7 +56,7 @@ function App() {
       }
 
     };
-  }, [render, trigger]);
+  }, [trigger]);
 
   return (
     <div className="App">
@@ -82,7 +81,6 @@ function App() {
               user={user}
               setUser={setUser}
               setTrigger={setTrigger}
-              trigger={trigger}
             />
           }
         />
@@ -94,7 +92,7 @@ function App() {
               user={user}
               setUser={setUser}
               setTrigger={setTrigger}
-              trigger={trigger} />
+            />
           }
         />
         <Route
@@ -104,7 +102,6 @@ function App() {
               userLocation={userLocation}
               user={user}
               setUser={setUser}
-              setTrigger={setTrigger}
             />
           }
         />

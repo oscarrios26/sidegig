@@ -1,6 +1,6 @@
 import "./Profile.css"
 import { getUserJob, deleteJob } from "../../services/jobs";
-import { createPicture } from "../../services/users";
+import { createPicture, errorLog } from "../../services/users";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { TailSpin } from "react-loader-spinner";
@@ -33,12 +33,14 @@ export default function Profile({ userLocation, user, setUser, setTrigger }) {
     const fetchJobs = async () => {
       try {
         const resp = await getUserJob(Number(id));
-        resp.sort((a, b) => {
-          return new Date(b.created_at) - new Date(a.created_at);
-        });
+        if (resp) {
+          resp.sort((a, b) => {
+            return new Date(b.created_at) - new Date(a.created_at);
+          });
+        }
         setJobs([...resp]);
       } catch (error) {
-        console.error("An error occurred:", error.message);
+        await errorLog({ error_message: ` getUserJob: ${error.message}`, user: user.id })
       }
     }
     fetchJobs()
@@ -58,23 +60,17 @@ export default function Profile({ userLocation, user, setUser, setTrigger }) {
     e.preventDefault();
     try {
       setLoading(true);
-
-
       if (user.profile_picture && user.profile_picture.trim() !== "") {
         let deleteParams = {
           Bucket: "sidegig-images",
           Key: `${user.profile_picture}`
         };
-
         try {
           await s3.deleteObject(deleteParams).promise();
         } catch (s3DeleteError) {
-          console.warn("Could not delete old S3 object:", s3DeleteError.message);
+          await errorLog({ error_message: ` s3 delete profile-pic: ${s3DeleteError.message}`, user: user.id })
         }
       }
-
-
-
       const string = randomstring.generate({
         length: 12,
         charset: 'alphabetic'
@@ -88,26 +84,21 @@ export default function Profile({ userLocation, user, setUser, setTrigger }) {
         Body: profilePic
       };
 
-      const res = await s3.upload(params, async function (error, data) {
-        if (error) console.log(error)
-      }).promise()
-
+      const res = await s3.upload(params).promise()
       if (res) {
-        await createPicture(user.id, {
+        const resp = await createPicture(user.id, {
           profile_picture: newFileName,
         })
-
+        if (resp) {
+          setFileName("")
+          setDisable(true)
+          setDisabledStyle({ opacity: '.5' })
+          setLoading(false);
+          setTrigger(prev => !prev)
+        }
       }
-      setFileName("")
-      setDisable(true)
-      setDisabledStyle({ opacity: '.5' })
-      setLoading(false);
-      setTrigger(prev => !prev)
-      setRender(prev => !prev)
-
-
     } catch (error) {
-      console.error("An error occurred:", error.message);
+      await errorLog({ error_message: ` createPicture: ${error.message}`, user: user.id })
     }
 
   }
@@ -115,13 +106,14 @@ export default function Profile({ userLocation, user, setUser, setTrigger }) {
   const handleDelete = async (id) => {
     try {
       setSpin(true);
-      await deleteJob(id)
-      setSpin(false);
-      setRender(!render)
+      const resp = await deleteJob(id)
+      if (resp) {
+        setSpin(false);
+        setRender(!render)
+      }
     } catch (error) {
-      console.error("An error occurred:", error.message);
+      await errorLog({ error_message: ` deleteJob: ${error.message}`, user: user.id })
     }
-
   }
 
 
@@ -160,7 +152,6 @@ export default function Profile({ userLocation, user, setUser, setTrigger }) {
                 {
                   user.profile_picture ? <img src={`${process.env.REACT_APP_WS_PREFIX}/${user.profile_picture}`} alt="user-pic" className="user-pic" />
                     :
-
                     <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" alt="user-pic" className="user-pic" />
                 }
                 <p className="p-username">{user && user.email}</p>

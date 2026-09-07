@@ -163,7 +163,7 @@ class PasswordResetViewSet(viewsets.ViewSet):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
-    @action(detail=False, methods=["post"], url_path="verify-token")
+    @action(detail=False, methods=["post"], url_path="verify-token", permission_classes=[AllowAny])
     def verify_token(self, request):
         user_id = request.data.get('userId')
         token = request.data.get('token')
@@ -185,7 +185,7 @@ class PasswordResetViewSet(viewsets.ViewSet):
             
             return Response(
                 {"error": "Invalid or expired token", "valid": False}, 
-                status=status.HTTP_400_BAD_REQUEST
+                status=status.HTTP_401_UNAUTHORIZED
             )
 
         except (User.DoesNotExist, ValueError, TypeError):
@@ -264,10 +264,13 @@ class Jobs(viewsets.ModelViewSet):
 class ErrorLogs(viewsets.ModelViewSet):
     queryset = ErrorLogs.objects.all()
     serializer_class = ErrorLogsSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.AllowAny]
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+        if self.request.user and self.request.user.is_authenticated:
+            serializer.save(user=self.request.user)
+        else:
+            serializer.save(user=None)
 
 
 

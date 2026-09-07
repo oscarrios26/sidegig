@@ -2,11 +2,11 @@ import './MessageModal.css'
 import Modal from "react-modal";
 import { useEffect, useState } from 'react';
 import { postMessage } from "../../services/jobs"
-import { verifyUser } from '../../services/users';
+import { verifyUser, errorLog } from '../../services/users';
 import { TailSpin } from "react-loader-spinner";
 
 Modal.setAppElement("#root");
-export default function MessageModal({ job, user, setLogInModal, jobId }) {
+export default function MessageModal({ user, setLogInModal, jobId }) {
   const [openModal, setOpenModal] = useState(false)
   const [isActive, setIsActive] = useState(false)
   const [loading, setLoading] = useState(false);
@@ -24,27 +24,30 @@ export default function MessageModal({ job, user, setLogInModal, jobId }) {
     event.preventDefault();
     try {
       setLoading(true)
-      await postMessage(message);
-      setOpenModal(!openModal)
-      setIsActive(!isActive);
-      setLoading(false)
+      const resp = await postMessage(message);
+      if (resp) {
+        setOpenModal(!openModal)
+        setIsActive(!isActive);
+        setLoading(false)
+      }
     } catch (error) {
-      console.error("An error occurred:", error.message);
+      await errorLog({ error_message: `postMessage: ${error.message}`, user: user.id })
     }
   };
 
   const handleClick = async () => {
     try {
       if (user) {
-        await verifyUser(user.id);
-        setOpenModal(!openModal)
-
+        const resp = await verifyUser(user.id);
+        if (resp) {
+          setOpenModal(!openModal)
+        }
       } else {
         setLogInModal(prev => !prev)
       }
     }
     catch (error) {
-      console.error("An error occurred:", error.message);
+      await errorLog({ error_message: `verifyUser: ${error.message}`, user: user.id })
     }
   }
 
@@ -78,8 +81,6 @@ export default function MessageModal({ job, user, setLogInModal, jobId }) {
           </div>
         </form>
       </Modal>
-
-
       <div className={isActive ? 'wrapper' : 'inactive'}>
         <div className={isActive ? 'modal_wrapper active' : ''}>
           <div className="shadow close_btn"></div>

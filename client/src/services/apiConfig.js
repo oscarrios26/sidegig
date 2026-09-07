@@ -13,13 +13,11 @@ const getToken = () => {
 api.interceptors.request.use(
   function (config) {
     const tokenHeader = getToken();
-
     if (tokenHeader) {
       config.headers["Authorization"] = tokenHeader;
     } else {
       delete config.headers["Authorization"];
     }
-
     return config;
   },
   function (error) {

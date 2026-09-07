@@ -18,12 +18,14 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
     const fetchJobs = async () => {
       try {
         const resp = await getJobs();
-        resp.sort((a, b) => {
-          return new Date(b.created_at) - new Date(a.created_at);
-        });
+        if (resp) {
+          resp.sort((a, b) => {
+            return new Date(b.created_at) - new Date(a.created_at);
+          });
+        }
         setJobs(resp);
       } catch (error) {
-        await errorLog({ error_message: `${error.message}`, user: user.id })
+        await errorLog({ error_message: `getJobs: ${error.message}`, user: user.id })
       }
     }
     fetchJobs()
@@ -52,7 +54,7 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
         setLogInModal(!logInModal)
       }
     } catch (error) {
-      await errorLog({ error_message: `${error.message}`, user: user.id })
+      await errorLog({ error_message: ` verifyUser: ${error.message}`, user: user.id })
     }
   }
 
@@ -109,7 +111,7 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
                 {user && user.id === jobDescription.user.id ? ""
                   :
                   <>
-                    <MessageModal job={jobDescription} jobId={jobDescription.id} location={userLocation} user={user} setUser={setUser} setTrigger={setTrigger} setLogInModal={setLogInModal} />
+                    <MessageModal jobId={jobDescription.id} user={user} setLogInModal={setLogInModal} />
                     {user && user.saved_jobs ? user.saved_jobs.some(job => job.id === jobDescription.id) ?
                       <button className="msg-btn" onClick={() => handleSaveJob(jobDescription)} disabled style={{ backgroundColor: '#cccccc', cursor: 'not-allowed', opacity: '0.7', color: '#666666', border: 'none' }}>Saved <i class="fa fa-bookmark-o"></i></button>
                       :
@@ -119,8 +121,6 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
                     }
                   </>
                 }
-
-
                 <p className="saved-job-message">{savedMessage}</p>
               </div>
             </>
@@ -169,9 +169,6 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
                     }
                   </>
                 }
-
-
-
                 <p className="saved-job-message">{savedMessage}</p>
               </div>
             </>

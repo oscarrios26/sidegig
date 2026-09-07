@@ -55,7 +55,7 @@ export default function SignUp({ setOpen, setTrigger }) {
         })
       }
       setLoading(false);
-      await errorLog({ error_message: ` sign-up screen : ${error.message}` })
+      await errorLog({ error_message: ` signUp : ${error.message}` })
     }
   };
 

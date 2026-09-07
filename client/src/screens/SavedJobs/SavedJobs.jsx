@@ -1,12 +1,12 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { deleteSavedJob, getSavedJobs } from "../../services/users"
+import { deleteSavedJob, getSavedJobs, errorLog } from "../../services/users"
 import { putJob } from "../../services/jobs";
 import Layout from "../../components/Layout/Layout"
 import moment from "moment";
 import "./SavedJobs.css"
 
-export default function SavedJobs({ userLocation, user, setUser, jobs, descriptionText }) {
+export default function SavedJobs({ userLocation, user, setUser }) {
   const navigate = useNavigate();
   const { id } = useParams();
   const [savedJob, setSavedJob] = useState([])
@@ -16,11 +16,12 @@ export default function SavedJobs({ userLocation, user, setUser, jobs, descripti
     const fetchUser = async () => {
       try {
         const resp = await getSavedJobs(id);
-        setSavedJob(resp.reverse())
+        if (resp) {
+          setSavedJob(resp.reverse())
+        }
       } catch (error) {
-        console.error("An error occurred:", error.message);
+        await errorLog({ error_message: `getSavedJobs: ${error.message}`, user: user.id })
       }
-
     };
     fetchUser();
   }, [id, render])
@@ -31,10 +32,8 @@ export default function SavedJobs({ userLocation, user, setUser, jobs, descripti
       if (resp) {
         setRerender(prev => !prev)
       }
-
-
     } catch (error) {
-      console.error("An error occurred:", error.message);
+      await errorLog({ error_message: `deleteSavedJob: ${error.message}`, user: user.id })
     }
   }
 
@@ -44,7 +43,7 @@ export default function SavedJobs({ userLocation, user, setUser, jobs, descripti
 
 
   return (
-    <Layout location={userLocation} user={user} setUser={setUser} jobs={jobs} descriptionText={descriptionText}>
+    <Layout location={userLocation} user={user} setUser={setUser}>
       <div className="main-div">
         <p className="p-saved-jobs">Saved Jobs</p>
         {!savedJob.length ?

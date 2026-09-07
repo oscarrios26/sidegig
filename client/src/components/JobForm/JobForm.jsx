@@ -1,6 +1,7 @@
 import './JobForm.css'
 import { useState } from "react";
 import { postJob } from '../../services/jobs';
+import { errorLog } from '../../services/users'
 import { TailSpin } from "react-loader-spinner";
 import Modal from "react-modal";
 Modal.setAppElement("#root");
@@ -38,14 +39,17 @@ export default function JobForm({ user, setRender }) {
     event.preventDefault();
     try {
       setLoading(true);
-      await postJob(jobPost)
-      setLoading(false);
-      setJobPost("")
-      setModal(!modal)
-      setRender((prev) => !prev)
+      const resp = await postJob(jobPost)
+      if (resp) {
+        setLoading(false);
+        setJobPost("")
+        setModal(!modal)
+        setRender((prev) => !prev)
+      }
     } catch (error) {
       setMyStyle({ color: "red" })
       setMessage("Internal error please try again later.")
+      await errorLog({ error_message: `postJob: ${error.message}`, user: user.id })
     }
   };
 

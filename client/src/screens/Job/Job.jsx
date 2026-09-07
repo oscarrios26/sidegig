@@ -2,10 +2,11 @@ import "./Job.css"
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getJob } from "../../services/jobs";
+import { errorLog } from "../../services/users";
 import Layout from "../../components/Layout/Layout";
 import MessageModal from "../../components/MessageModal/MessageModal";
 
-export default function Job({ userLocation, user, setUser, setTrigger, trigger }) {
+export default function Job({ userLocation, user, setUser, setTrigger }) {
   const { id } = useParams();
   const [job, setJob] = useState({})
   const [loading, setLoading] = useState(true);
@@ -15,10 +16,12 @@ export default function Job({ userLocation, user, setUser, setTrigger, trigger }
       try {
         setLoading(true);
         const resp = await getJob(id);
-        setJob(resp);
-        setLoading(false)
+        if (resp) {
+          setJob(resp);
+          setLoading(false)
+        }
       } catch (error) {
-        console.error("An error occurred:", error.message);
+        await errorLog({ error_message: `getJob: ${error.message}`, user: user.id })
       }
     }
     fetchJobs()
@@ -27,9 +30,7 @@ export default function Job({ userLocation, user, setUser, setTrigger, trigger }
   return (
     <Layout location={userLocation} user={user} setUser={setUser} setTrigger={setTrigger}>
       {loading ?
-
-        <div className="loading-div">
-        </div>
+        null
         :
         <div className="job-parent-div">
           <div>
@@ -65,7 +66,7 @@ export default function Job({ userLocation, user, setUser, setTrigger, trigger }
             {job.user && job.user.id === user.id ?
               ""
               :
-              <MessageModal job={job} user={user} />
+              <MessageModal job={job.id} user={user} />
             }
           </div>
         </div>

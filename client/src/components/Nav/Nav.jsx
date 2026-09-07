@@ -8,7 +8,6 @@ import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 
 export default function Nav({ user, setTrigger, location, setUser, openLogIn, setOpenLogIn, logInModal, setLogInModal, reset, setRender }) {
   const navigate = useNavigate();
-
   const handleClick = () => {
     const signOutUser = async () => {
       try {

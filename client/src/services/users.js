@@ -77,7 +77,6 @@ export const verifyUser = async () => {
       const res = await api.get(`/users/verify/`);
       return res.data;
     }
-    return null
   } catch (error) {
     throw error
   }
