@@ -1,7 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { deleteSavedJob, getSavedJobs, errorLog } from "../../services/users"
-import { putJob } from "../../services/jobs";
 import Layout from "../../components/Layout/Layout"
 import moment from "moment";
 import "./SavedJobs.css"

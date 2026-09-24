@@ -9,7 +9,7 @@ import ResetPasswordModal from "../ResetPassword/ResetPasswordModal";
 
 Modal.setAppElement("#root");
 
-export default function LogIn({ openLogIn, setOpenLogIn, setTrigger, logInModal, setLogInModal, reset }) {
+export default function LogIn({ setTrigger, logInModal, setLogInModal }) {
   const navigate = useNavigate();
 
   const [open, setOpen] = useState(false)
@@ -24,10 +24,8 @@ export default function LogIn({ openLogIn, setOpenLogIn, setTrigger, logInModal,
   });
 
   useEffect(() => {
-    const temp = logInModal
-    const temp2 = openLogIn
-    setOpen(temp || temp2 || reset)
-  }, [logInModal, openLogIn, reset])
+    setOpen(logInModal)
+  }, [logInModal])
 
 
   const handleChange = (e) => {
@@ -49,7 +47,7 @@ export default function LogIn({ openLogIn, setOpenLogIn, setTrigger, logInModal,
       if (resp) {
         setLoading(false);
         setOpen(false)
-        navigate("/home");
+        navigate("/");
         setTrigger((prev) => !prev)
       }
     } catch (error) {
@@ -72,10 +70,6 @@ export default function LogIn({ openLogIn, setOpenLogIn, setTrigger, logInModal,
       isError: false,
       errorMsg: "",
     })
-
-    if (openLogIn) {
-      setOpenLogIn((prev) => !prev)
-    }
     if (logInModal) {
       setLogInModal((prev) => !prev)
     }
@@ -151,7 +145,7 @@ export default function LogIn({ openLogIn, setOpenLogIn, setTrigger, logInModal,
         </Modal>
       </div>
       <div>
-        <ResetPasswordModal resetModal={resetModal} setResetModal={setResetModal} setTrigger={setTrigger} />
+        <ResetPasswordModal resetModal={resetModal} setResetModal={setResetModal} />
       </div>
     </>
   )

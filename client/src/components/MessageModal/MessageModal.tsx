@@ -1,6 +1,6 @@
 import './MessageModal.css'
 import Modal from "react-modal";
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { postMessage } from "../../services/jobs"
 import { verifyUser, errorLog } from '../../services/users';
 import { TailSpin } from "react-loader-spinner";

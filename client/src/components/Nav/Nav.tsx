@@ -1,21 +1,24 @@
 import "./Nav.css";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { signOut } from "../../services/users";
+import { signOut, errorLog } from "../../services/users";
 import JobForm from "../JobForm/JobForm";
 import LogIn from "../LogIn/LogIn";
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 
-export default function Nav({ user, setTrigger, location, setUser, openLogIn, setOpenLogIn, logInModal, setLogInModal, reset, setRender }) {
+export default function Nav({ user, setTrigger, location, setUser, logInModal, setLogInModal, setRender }) {
   const navigate = useNavigate();
+
   const handleClick = () => {
     const signOutUser = async () => {
       try {
-        await signOut();
-        setUser(null);
-        navigate("/home");
+        const resp = await signOut();
+        if (resp) {
+          setUser(null);
+          navigate("/");
+        }
       } catch (error) {
-        console.error("An error occurred:", error.message);
+        await errorLog({ error_message: `signOut: ${error.message}`, user: user.id })
       }
     };
     signOutUser();
@@ -48,7 +51,7 @@ export default function Nav({ user, setTrigger, location, setUser, openLogIn, se
   return (
     <nav className="nav">
       <div className="div-logo">
-        <NavLink to="/home" className="logo" onClick={handleHome}>
+        <NavLink to="/" className="logo" onClick={handleHome}>
           sidegig
         </NavLink>
         <div className="location">
@@ -57,7 +60,7 @@ export default function Nav({ user, setTrigger, location, setUser, openLogIn, se
       </div>
       <div className="div-login">
         {user && user.id ? authenticatedOptions :
-          <LogIn openLogIn={openLogIn} setOpenLogIn={setOpenLogIn} logInModal={logInModal} setTrigger={setTrigger} setLogInModal={setLogInModal} reset={reset} />
+          <LogIn logInModal={logInModal} setTrigger={setTrigger} setLogInModal={setLogInModal} />
         }
       </div>
     </nav>

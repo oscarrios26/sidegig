@@ -1,7 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { verifyUser, getPicture, errorLog } from "./services/users";
-import { jwtDecode } from "jwt-decode";
+import { verifyUser, errorLog } from "./services/users";
 import Home from "./screens/Home/Home";
 import SavedJobs from "./screens/SavedJobs/SavedJobs";
 import Inbox from "./screens/Inbox/Inbox";
@@ -62,7 +61,7 @@ function App() {
     <div className="App">
       <Routes>
         <Route
-          path="/home"
+          path="/"
           element={
             <Home
               userLocation={userLocation}

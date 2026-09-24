@@ -42,7 +42,7 @@ export default function ResetPassword({ userLocation }) {
         if (resp) {
           setVerified(false)
           setLoading(false);
-          navigate("/home")
+          navigate("/")
         }
       } else {
         setErrorMessage("Passwords don't match.")

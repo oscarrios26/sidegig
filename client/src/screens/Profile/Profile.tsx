@@ -118,7 +118,7 @@ export default function Profile({ userLocation, user, setUser, setTrigger }) {
 
 
   if (+id !== user.id) {
-    return navigate("/home")
+    return navigate("/")
   }
 
 

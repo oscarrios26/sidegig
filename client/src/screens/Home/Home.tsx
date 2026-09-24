@@ -1,7 +1,7 @@
 import "./Home.css"
 import { useEffect, useState } from "react";
 import { createSavedJob, verifyUser, errorLog } from "../../services/users";
-import { getJobs, putJob } from "../../services/jobs";
+import { getJobs } from "../../services/jobs";
 import MessageModal from "../../components/MessageModal/MessageModal";
 import Layout from "../../components/Layout/Layout";
 import moment from "moment";

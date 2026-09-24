@@ -1,6 +1,47 @@
 import api from "./apiConfig";
 
-export const signUp = async (credentials) => {
+interface SignUp {
+  first_name: string,
+  last_name: string,
+  email: string,
+  password: string
+}
+
+interface LogIn {
+  email: string,
+  password: string
+}
+
+interface PasswordVerification {
+  email: string
+}
+
+interface TokenVerification {
+  userId: string,
+  token: string
+}
+
+interface UpdatePassword {
+  userId: string,
+  token: string,
+  password: string
+}
+
+interface SaveJob {
+  user: string
+  job_id: string
+}
+
+interface Picture {
+  profile_picture: string
+}
+
+interface ErrorLog {
+  error_message: string,
+  user: string
+}
+
+export const signUp = async (credentials: SignUp) => {
   try {
     const resp = await api.post("/users/signup/", credentials);
     localStorage.setItem("token", resp.data.access_token);
@@ -12,7 +53,7 @@ export const signUp = async (credentials) => {
   }
 };
 
-export const logIn = async (credentials) => {
+export const logIn = async (credentials: LogIn) => {
   try {
     const resp = await api.post("api/token/", credentials);
     localStorage.setItem("token", resp.data.access);
@@ -33,7 +74,7 @@ export const signOut = async () => {
   }
 };
 
-export const resetPasswordVerification = async (credentials) => {
+export const resetPasswordVerification = async (credentials: PasswordVerification) => {
   try {
     const responce = await api.post(`/password-reset/create-link/`, credentials);
     return responce;
@@ -42,7 +83,7 @@ export const resetPasswordVerification = async (credentials) => {
   }
 };
 
-export const tokenVerification = async (credentials) => {
+export const tokenVerification = async (credentials: TokenVerification) => {
   try {
     const responce = await api.post(`/password-reset/verify-token/`, credentials);
     return responce;
@@ -52,7 +93,7 @@ export const tokenVerification = async (credentials) => {
 };
 
 
-export const updatePassword = async (credentials) => {
+export const updatePassword = async (credentials: UpdatePassword) => {
   try {
     const responce = await api.post(`/password-reset/reset-password/`, credentials);
     return responce;
@@ -82,7 +123,7 @@ export const verifyUser = async () => {
   }
 };
 
-export const createSavedJob = async (credentials) => {
+export const createSavedJob = async (credentials: SaveJob) => {
   try {
     const response = await api.post(`/users/saved-jobs/`, credentials);
     return response.data;
@@ -91,7 +132,7 @@ export const createSavedJob = async (credentials) => {
   }
 };
 
-export const getSavedJobs = async (userId) => {
+export const getSavedJobs = async (userId: string) => {
   try {
     const response = await api.get(`/users/${userId}/saved-jobs/`);
     return response.data;
@@ -100,7 +141,7 @@ export const getSavedJobs = async (userId) => {
   }
 };
 
-export const deleteSavedJob = async (id) => {
+export const deleteSavedJob = async (id: string) => {
   try {
     const response = await api.delete(`/users/saved-jobs/`, { data: { job_id: id } });
     return response.data;
@@ -110,7 +151,7 @@ export const deleteSavedJob = async (id) => {
 };
 
 
-export const createPicture = async (userId, credentials) => {
+export const createPicture = async (userId: string, credentials: Picture) => {
   try {
     const response = await api.post(`/users/${userId}/profile-picture/`, credentials);
     return response.data;
@@ -119,7 +160,7 @@ export const createPicture = async (userId, credentials) => {
   }
 };
 
-export const getPicture = async (userId) => {
+export const getPicture = async (userId: string) => {
   try {
     const response = await api.get(`/user-picture/${userId}`);
     return response.data;
@@ -128,7 +169,7 @@ export const getPicture = async (userId) => {
   }
 };
 
-export const errorLog = async (credentials) => {
+export const errorLog = async (credentials: ErrorLog) => {
   try {
     const response = await api.post('/error-logs/', credentials);
     return response.data;

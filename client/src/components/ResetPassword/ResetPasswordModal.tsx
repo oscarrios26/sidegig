@@ -1,6 +1,6 @@
 import './ResetPasswordModal.css'
 import { useState } from "react";
-import { resetPasswordVerification } from "../../services/users"
+import { resetPasswordVerification, errorLog } from "../../services/users"
 import { TailSpin } from "react-loader-spinner";
 import Modal from "react-modal";
 
@@ -20,12 +20,14 @@ export default function ResetPasswordModal({ resetModal, setResetModal }) {
     event.preventDefault();
     try {
       setLoading(true)
-      await resetPasswordVerification({ email: email });
-      setResetModal(!resetModal)
-      setModalMsg(!modalMsg)
-      setLoading(false)
+      const resp = await resetPasswordVerification({ email: email });
+      if (resp) {
+        setResetModal(!resetModal)
+        setModalMsg(!modalMsg)
+        setLoading(false)
+      }
     } catch (error) {
-      console.error("An error occurred:", error.message);
+      await errorLog({ error_message: `resetPasswordVerification: ${error.message}`, user: email })
     }
   }
 

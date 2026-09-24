@@ -1,7 +1,9 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://localhost:8000",
+  baseURL: process.env.NODE_ENV === "production"
+    ? `${process.env.REACT_APP_API}`
+    : "http://localhost:8000",
 });
 
 const getToken = () => {
@@ -35,7 +37,7 @@ api.interceptors.response.use(
       const refreshToken = localStorage.getItem("refresh_token");
       if (refreshToken) {
         try {
-          const resp = await axios.post("http://localhost:8000/api/token/refresh/", {
+          const resp = await api.post("/api/token/refresh/", {
             refresh: refreshToken,
           });
 
@@ -47,7 +49,7 @@ api.interceptors.response.use(
           return api(originalRequest);
         } catch (refreshError) {
           localStorage.clear();
-          window.location.href = "/home";
+          window.location.href = "/";
           return Promise.reject(refreshError);
         }
       }
