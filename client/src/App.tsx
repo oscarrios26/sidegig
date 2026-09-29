@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { verifyUser, errorLog } from "./services/users";
 import Home from "./screens/Home/Home";
@@ -9,18 +9,70 @@ import ResetPassword from "./screens/ResetPassword/ResetPassword";
 import Job from "./screens/Job/Job";
 import Profile from "./screens/Profile/Profile";
 
+export interface JobUser {
+  id: number;
+  email: string;
+  first_name: string;
+  last_name: string;
+  profile_picture: string;
+}
+
+export interface Job {
+  id: number;
+  title: string;
+  description: string;
+  pay: string;
+  city: string;
+  state: string;
+  zip_code: string;
+  created_at: string;
+  user: JobUser;
+  saved_at?: string
+}
+
+export interface User {
+  id: number;
+  email: string;
+  first_name: string;
+  last_name: string;
+  date_joined: string;
+  last_login: string;
+  profile_picture: string;
+  reset_token: string;
+  saved_jobs: Job[];
+}
+
+export interface Location {
+  country: string;
+  state: string;
+  county: string;
+  city: string;
+  postcode: string;
+}
+
+interface ProtectedRouteProps {
+  user: User | null;
+}
+
+const ProtectedRoute = ({ user }: ProtectedRouteProps) => {
+  if (!user) {
+    return <Navigate to="/" replace />;
+  }
+  return <Outlet />;
+};
+
 function App() {
-  const [user, setUser] = useState({});
-  const [userLocation, setUserLocation] = useState({});
-  const [trigger, setTrigger] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [userLocation, setUserLocation] = useState<Location>({} as Location);
+  const [trigger, setTrigger] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchUser = async () => {
       try {
         const payload = await verifyUser();
         payload ? setUser(payload) : setUser(null);
-      } catch (error) {
-        await errorLog({ error_message: `verifyUser :${error.message}`, user: user.id })
+      } catch (error: unknown) {
+        await errorLog({ error_message: `verifyUser app.tsx:${error instanceof Error ? error.message : 'Unknown error'}`, user: user ? user.id.toString() : '' })
       }
     };
     fetchUser();
@@ -29,16 +81,16 @@ function App() {
       if ("geolocation" in navigator) {
         navigator.geolocation.getCurrentPosition(
           (position) => {
-            fetchJobs(position.coords.latitude, position.coords.longitude);
+            fetchLocation(position.coords.latitude, position.coords.longitude);
           },
-          (error) => {
-            fetchJobs(32.7266604, -97.0729598);
+          () => {
+            fetchLocation(32.7266604, -97.0729598);
           }
         );
       }
     };
     getUserLocation();
-    const fetchJobs = async (lat, lng) => {
+    const fetchLocation = async (lat: number, lng: number) => {
       try {
         const userLocation = await axios.get(
           `https://geocode.maps.co/reverse?lat=${lat}&lon=${lng}&api_key=${process.env.REACT_APP_LOCATION_API_KEY}`
@@ -51,9 +103,8 @@ function App() {
           postcode: userLocation.data.address.postcode,
         });
       } catch (error) {
-        await errorLog({ error_message: `${error.message}`, user: user.id })
+        await errorLog({ error_message: `fetchLocation-app.tsx:${error instanceof Error ? error.message : 'Unknown error'}`, user: user ? user.id.toString() : '' })
       }
-
     };
   }, [trigger]);
 
@@ -73,55 +124,53 @@ function App() {
           }
         />
         <Route
-          path="/profile/:id"
-          element={
-            <Profile
-              userLocation={userLocation}
-              user={user}
-              setUser={setUser}
-              setTrigger={setTrigger}
-            />
-          }
-        />
-        <Route
-          path="/job/:id"
-          element={
-            <Job
-              userLocation={userLocation}
-              user={user}
-              setUser={setUser}
-              setTrigger={setTrigger}
-            />
-          }
-        />
-        <Route
-          path="/:id/saved-jobs"
-          element={
-            <SavedJobs
-              userLocation={userLocation}
-              user={user}
-              setUser={setUser}
-            />
-          }
-        />
-        <Route
-          path="/:userId/inbox"
-          element={
-            <Inbox
-              userLocation={userLocation}
-              user={user}
-              setUser={setUser}
-            />
-          }
-        />
-        <Route
           path="/reset-password/:id/:token"
-          element={
-            <ResetPassword
-              userLocation={userLocation}
-            />
-          }
+          element={<ResetPassword userLocation={userLocation} />}
         />
+        <Route element={<ProtectedRoute user={user} />}>
+          <Route
+            path="/profile/:id"
+            element={
+              <Profile
+                userLocation={userLocation}
+                user={user}
+                setUser={setUser}
+                setTrigger={setTrigger}
+              />
+            }
+          />
+          <Route
+            path="/job/:id"
+            element={
+              <Job
+                userLocation={userLocation}
+                user={user}
+                setUser={setUser}
+                setTrigger={setTrigger}
+              />
+            }
+          />
+          <Route
+            path="/:id/saved-jobs"
+            element={
+              <SavedJobs
+                userLocation={userLocation}
+                user={user}
+                setUser={setUser}
+              />
+            }
+          />
+          <Route
+            path="/:userId/inbox"
+            element={
+              <Inbox
+                userLocation={userLocation}
+                user={user}
+                setUser={setUser}
+              />
+            }
+          />
+        </Route>
       </Routes>
     </div>
   );

@@ -111,7 +111,6 @@
   cursor: pointer;
 }
 
-/* --- Base Message Container --- */
 .job-message {
   display: flex;
   flex-direction: column;
@@ -135,34 +134,28 @@
   text-transform: uppercase;
 }
 
-/* --- YOUR MESSAGES (Sent - Right Side) --- */
 .job-message.sent {
   align-items: flex-end;
 }
 
 .job-message.sent .p-message {
   background-color: #007aff;
-  /* iMessage Blue */
   color: white;
   border-bottom-right-radius: 5px;
-  /* Tail on right */
 }
 
 .job-message.sent p:last-child {
   margin-right: 5px;
 }
 
-/* --- OTHER PERSON MESSAGES (Received - Left Side) --- */
 .job-message.received {
   align-items: flex-start;
 }
 
 .job-message.received .p-message {
   background-color: #e9e9eb;
-  /* iMessage Gray */
   color: black;
   border-bottom-left-radius: 5px;
-  /* Tail on left */
 }
 
 .job-message.received p:last-child {

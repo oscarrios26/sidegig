@@ -3,59 +3,72 @@ import { useState } from "react";
 import { postJob } from '../../services/jobs';
 import { errorLog } from '../../services/users'
 import { TailSpin } from "react-loader-spinner";
+import type { User } from "../../App"
 import Modal from "react-modal";
 Modal.setAppElement("#root");
 
-export default function JobForm({ user, setRender }) {
-  const [modal, setModal] = useState(false)
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
-  const [myStyle, setMyStyle] = useState({});
-  const [jobPost, setJobPost] = useState({
-    title: "",
-    description: "",
-    pay: "",
-    user: {
-      id: user.id,
-      email: user.email,
-      first_name: user.first_name,
-      last_name: user.last_name,
-      profile_picture: user.profile_picture || ''
-    },
-    date_joined: user.date_joined,
-    city: "",
-    state: "",
-    zip_code: "",
-  })
+interface JobFormProps {
+  user: User | null;
+  setRender: React.Dispatch<React.SetStateAction<boolean>>;
+}
 
-  const handleChange = (e) => {
+export interface JobFormValues {
+  title: string;
+  description: string;
+  pay: string;
+  city: string;
+  state: string;
+  zip_code: string;
+}
+
+const initialFormValues = {
+  title: "",
+  description: "",
+  pay: "",
+  city: "",
+  state: "",
+  zip_code: "",
+};
+
+export default function JobForm({ user, setRender }: JobFormProps) {
+  const [modal, setModal] = useState<boolean>(false)
+  const [loading, setLoading] = useState<boolean>(false);
+  const [message, setMessage] = useState<string>("");
+  const [myStyle, setMyStyle] = useState<React.CSSProperties>({});
+  const [jobPost, setJobPost] = useState<JobFormValues>(initialFormValues)
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setJobPost({
       ...jobPost,
-      [e.target.name]: e.target.value,
+      [event.target.name]: event.target.value,
     });
   };
 
-  const onSubmit = async (event) => {
+  const onSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     try {
       setLoading(true);
       const resp = await postJob(jobPost)
       if (resp) {
-        setLoading(false);
-        setJobPost("")
+        setJobPost(initialFormValues)
         setModal(!modal)
         setRender((prev) => !prev)
       }
-    } catch (error) {
+    } catch (error: unknown) {
       setMyStyle({ color: "red" })
       setMessage("Internal error please try again later.")
-      await errorLog({ error_message: `postJob: ${error.message}`, user: user.id })
+      await errorLog({
+        error_message: `postJob JobForm.tsx: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        user: user ? user.id.toString() : ''
+      });
+    } finally {
+      setLoading(false);
     }
   };
 
   const closeModal = () => {
     setModal(!modal)
-    setJobPost("")
+    setJobPost(initialFormValues)
     setMessage("")
   }
 
@@ -80,7 +93,7 @@ export default function JobForm({ user, setRender }) {
                 name="title"
                 className='form-text'
                 required
-                maxLength="150"
+                maxLength={150}
                 onChange={handleChange} />
               <input
                 type="text"
@@ -89,7 +102,7 @@ export default function JobForm({ user, setRender }) {
                 name="description"
                 className='form-text'
                 required
-                maxLength="300"
+                maxLength={300}
                 onChange={handleChange} />
               <input
                 type="text"
@@ -166,13 +179,13 @@ export default function JobForm({ user, setRender }) {
                 name="city"
                 className='form-text'
                 required
-                maxLength="15"
+                maxLength={15}
                 onChange={handleChange} />
               <input
                 placeholder="zip-code"
                 type="text"
-                maxLength="5"
-                minLength="5"
+                maxLength={5}
+                minLength={5}
                 value={jobPost.zip_code}
                 name="zip_code"
                 className='form-text'

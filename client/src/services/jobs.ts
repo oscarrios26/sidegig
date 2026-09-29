@@ -4,7 +4,7 @@ interface Job {
   title: string,
   description: string,
   pay: string,
-  user: {
+  user?: {
     id: number,
     email: string,
     first_name: string,
@@ -18,8 +18,8 @@ interface Job {
 
 interface Message {
   job_id: string,
-  conversation_id: string,
   body: string
+  conversation_id: string
 }
 
 export const getJobs = async () => {

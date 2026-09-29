@@ -4,61 +4,76 @@ import { createPicture, errorLog } from "../../services/users";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { TailSpin } from "react-loader-spinner";
+import type { User, Location, Job } from "../../App"
 import Layout from "../../components/Layout/Layout"
 import AddAPhotoIcon from '@mui/icons-material/AddAPhoto';
 import moment from "moment";
 import randomstring from "randomstring"
 import AWS from 'aws-sdk'
 
-export default function Profile({ userLocation, user, setUser, setTrigger }) {
+interface ProfileProps {
+  userLocation: Location | null;
+  user: User | null;
+  setUser: React.Dispatch<React.SetStateAction<User | null>>;
+  setTrigger: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+
+export default function Profile({ userLocation, user, setUser, setTrigger }: ProfileProps) {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [jobs, setJobs] = useState([]);
-  const [profilePic, setProfilePic] = useState('')
-  const [fileName, setFileName] = useState('')
-  const [loading, setLoading] = useState(false);
-  const [spin, setSpin] = useState(false);
-  const [disable, setDisable] = useState(true);
-  const [disabledStyle, setDisabledStyle] = useState({ opacity: '.5' })
-  const [render, setRender] = useState(false)
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [profilePic, setProfilePic] = useState<File | null>(null);
+  const [fileName, setFileName] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
+  const [spin, setSpin] = useState<boolean>(false);
+  const [disable, setDisable] = useState<boolean>(true);
+  const [disabledStyle, setDisabledStyle] = useState<React.CSSProperties>({ opacity: '0.5' });
+
+  const [render, setRender] = useState<boolean>(false);
 
   const s3 = new AWS.S3({
-    accessKeyId: process.env.REACT_APP_ACCESS_KEY_ID,
-    secretAccessKey: process.env.REACT_APP_SECRET_ACCESS_KEY,
-    region: process.env.REACT_APP_REGION
+    accessKeyId: process.env.REACT_APP_ACCESS_KEY_ID || '',
+    secretAccessKey: process.env.REACT_APP_SECRET_ACCESS_KEY || '',
+    region: process.env.REACT_APP_REGION || ''
   });
 
   useEffect(() => {
     const fetchJobs = async () => {
       try {
-        const resp = await getUserJob(Number(id));
+        if (!id) return;
+        const resp = await getUserJob(id);
         if (resp) {
-          resp.sort((a, b) => {
-            return new Date(b.created_at) - new Date(a.created_at);
+          resp.sort((a: Job, b: Job) => {
+            return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
           });
         }
         setJobs([...resp]);
-      } catch (error) {
-        await errorLog({ error_message: ` getUserJob: ${error.message}`, user: user.id })
+      } catch (error: unknown) {
+        await errorLog({
+          error_message: `getUserJob profile.tsx: ${error instanceof Error ? error.message : 'Unknown error'}`,
+          user: user ? user.id.toString() : ''
+        });
       }
     }
     fetchJobs()
   }, [render])
 
-  const handleFileChange = (e) => {
-    let file = e.target.files[0]
-    setProfilePic(file)
-    setFileName(file.name)
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let file = e.target.files && e.target.files[0]
     if (file) {
+      setProfilePic(file)
+      setFileName(file.name)
       setDisabledStyle({})
       setDisable(false)
     }
   }
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
+      if (!user) return
       setLoading(true);
       if (user.profile_picture && user.profile_picture.trim() !== "") {
         let deleteParams = {
@@ -68,7 +83,10 @@ export default function Profile({ userLocation, user, setUser, setTrigger }) {
         try {
           await s3.deleteObject(deleteParams).promise();
         } catch (s3DeleteError) {
-          await errorLog({ error_message: ` s3 delete profile-pic: ${s3DeleteError.message}`, user: user.id })
+          await errorLog({
+            error_message: `s3.deleteObject profile.tsx: ${Error instanceof Error ? Error.message : 'Unknown error'}`,
+            user: user ? user.id.toString() : ''
+          });
         }
       }
       const string = randomstring.generate({
@@ -78,6 +96,10 @@ export default function Profile({ userLocation, user, setUser, setTrigger }) {
 
       const newFileName = `${id}-${string}.jpeg`;
 
+      if (!profilePic) {
+        return;
+      }
+
       const params = {
         Bucket: 'sidegig-images',
         Key: newFileName,
@@ -86,7 +108,7 @@ export default function Profile({ userLocation, user, setUser, setTrigger }) {
 
       const res = await s3.upload(params).promise()
       if (res) {
-        const resp = await createPicture(user.id, {
+        const resp = await createPicture(user.id.toString(), {
           profile_picture: newFileName,
         })
         if (resp) {
@@ -97,28 +119,31 @@ export default function Profile({ userLocation, user, setUser, setTrigger }) {
           setTrigger(prev => !prev)
         }
       }
-    } catch (error) {
-      await errorLog({ error_message: ` createPicture: ${error.message}`, user: user.id })
+    } catch (error: unknown) {
+      await errorLog({
+        error_message: `handleSubmit profile.tsx: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        user: user ? user.id.toString() : ''
+      });
     }
 
   }
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id: string) => {
     try {
       setSpin(true);
       const resp = await deleteJob(id)
       if (resp) {
-        setSpin(false);
+
         setRender(!render)
       }
     } catch (error) {
-      await errorLog({ error_message: ` deleteJob: ${error.message}`, user: user.id })
+      await errorLog({
+        error_message: `deleteJob profile.tsx: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        user: user ? user.id.toString() : ''
+      });
+    } finally {
+      setSpin(false);
     }
-  }
-
-
-  if (+id !== user.id) {
-    return navigate("/")
   }
 
 
@@ -150,14 +175,14 @@ export default function Profile({ userLocation, user, setUser, setTrigger }) {
             <div className="card" key={job.id}>
               <div>
                 {
-                  user.profile_picture ? <img src={`${process.env.REACT_APP_WS_PREFIX}/${user.profile_picture}`} alt="user-pic" className="user-pic" />
+                  user && user.profile_picture ? <img src={`${process.env.REACT_APP_WS_PREFIX}/${user.profile_picture}`} alt="user-pic" className="user-pic" />
                     :
                     <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" alt="user-pic" className="user-pic" />
                 }
                 <p className="p-username">{user && user.email}</p>
               </div>
               <div className="title-div"><p onClick={() => navigate(`/job/${job.id}`)} className="job-p">{job.title}</p>
-                <button className="delete-btn" onClick={() => handleDelete(job.id)}>{spin ? <TailSpin
+                <button className="delete-btn" onClick={() => handleDelete(job.id.toString())}>{spin ? <TailSpin
                   height="20px"
                   width="46px"
                   color="red"
@@ -172,7 +197,7 @@ export default function Profile({ userLocation, user, setUser, setTrigger }) {
                 <p>{job.city}, {job.state}</p>
                 <p className="timestamp">{moment(job.created_at).fromNow()}</p>
               </div>
-              <hr width="90%" />
+              <hr style={{ width: '90%' }} />
             </div>
           ))}
         </div>

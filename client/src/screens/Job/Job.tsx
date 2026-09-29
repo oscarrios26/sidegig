@@ -3,25 +3,37 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getJob } from "../../services/jobs";
 import { errorLog } from "../../services/users";
+import type { User, Location, Job } from "../../App";
 import Layout from "../../components/Layout/Layout";
 import MessageModal from "../../components/MessageModal/MessageModal";
 
-export default function Job({ userLocation, user, setUser, setTrigger }) {
-  const { id } = useParams();
-  const [job, setJob] = useState({})
-  const [loading, setLoading] = useState(true);
+interface JobProps {
+  userLocation: Location | null;
+  user: User | null;
+  setUser: React.Dispatch<React.SetStateAction<User | null>>;
+  setTrigger: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+export default function Job({ userLocation, user, setUser, setTrigger }: JobProps) {
+  const { id } = useParams<{ id: string }>();
+  const [job, setJob] = useState<Job>({} as Job)
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
     const fetchJobs = async () => {
+      if (!id) return
       try {
-        setLoading(true);
         const resp = await getJob(id);
         if (resp) {
           setJob(resp);
-          setLoading(false)
         }
-      } catch (error) {
-        await errorLog({ error_message: `getJob: ${error.message}`, user: user.id })
+      } catch (error: unknown) {
+        await errorLog({
+          error_message: `getJob Job.tsx: ${error instanceof Error ? error.message : 'Unknown error'}`,
+          user: user ? user.id.toString() : ''
+        });
+      } finally {
+        setLoading(false)
       }
     }
     fetchJobs()
@@ -29,9 +41,7 @@ export default function Job({ userLocation, user, setUser, setTrigger }) {
 
   return (
     <Layout location={userLocation} user={user} setUser={setUser} setTrigger={setTrigger}>
-      {loading ?
-        null
-        :
+      {!loading &&
         <div className="job-parent-div">
           <div>
             <p className="job-title-p">{job && job.title}</p>
@@ -42,7 +52,7 @@ export default function Job({ userLocation, user, setUser, setTrigger }) {
               }
               </div>
               <div>
-                <p>{job.username}</p>
+                <p>{job.user.email}</p>
                 {job && (
                   <p className="post-date">
                     Posted: {new Date(job.created_at).toLocaleDateString(undefined, {
@@ -52,7 +62,6 @@ export default function Job({ userLocation, user, setUser, setTrigger }) {
                     })}
                   </p>
                 )}
-
               </div>
             </div>
             <p>pay: ${job.pay}</p>
@@ -63,10 +72,8 @@ export default function Job({ userLocation, user, setUser, setTrigger }) {
             <p>{job.description}</p>
           </div>
           <div className="btn-div">
-            {job.user && job.user.id === user.id ?
-              ""
-              :
-              <MessageModal job={job.id} user={user} />
+            {user && job.user.id !== user.id &&
+              <MessageModal user={user} />
             }
           </div>
         </div>

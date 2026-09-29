@@ -2,16 +2,49 @@ import Layout from "../../components/Layout/Layout"
 import { useState, useEffect } from "react";
 import { getMyMessages, postMessage, getMessagesByJobId } from "../../services/jobs"
 import { errorLog } from "../../services/users";
+import type { User, Location, JobUser, Job } from "../../App"
 import moment from "moment";
 import "./Inbox.css"
 
-export default function Inbox({ user, setUser, userLocation }) {
-  const [inbox, setInbox] = useState([])
-  const [messages, setMessages] = useState([])
-  const [jobDetails, setJobDetails] = useState({})
-  const [message, setMessage] = useState({})
-  const [textarea, setTextArea] = useState('')
-  const [isOpen, setIsOpen] = useState(false)
+interface InboxProps {
+  user: User | null;
+  setUser: React.Dispatch<React.SetStateAction<User | null>>;
+  userLocation: Location | null;
+}
+
+export type TrimmedUser = Omit<Job, "created_at" | "zip_code" | "user">;
+
+export interface Messages {
+  body: string,
+  conversation_id: string,
+  created_at: string,
+  id: number,
+  is_read: boolean,
+  job: Job,
+  sender: JobUser
+}
+
+export interface Message {
+  body: string,
+  conversation_id: string
+  job_id: string
+}
+
+export interface ConversationThread {
+  conversation_id: string;
+  chatting_with: JobUser;
+  job: TrimmedUser;
+  messages: Messages[];
+}
+
+
+export default function Inbox({ user, setUser, userLocation }: InboxProps) {
+  const [inbox, setInbox] = useState<ConversationThread[]>([])
+  const [messages, setMessages] = useState<ConversationThread[]>([])
+  const [jobDetails, setJobDetails] = useState<TrimmedUser | null>(null)
+  const [message, setMessage] = useState<Message | null>(null)
+  const [textarea, setTextArea] = useState<string>('')
+  const [isOpen, setIsOpen] = useState<boolean>(false)
 
   useEffect(() => {
     const fetchMessages = async () => {
@@ -20,15 +53,15 @@ export default function Inbox({ user, setUser, userLocation }) {
         if (resp) {
           setInbox(resp);
         }
-      } catch (error) {
-        await errorLog({ error_message: `getMyMessages: ${error.message}`, user: user.id })
+      } catch (error: unknown) {
+        await errorLog({ error_message: `getMyMessages Inbox.tsx:${error instanceof Error ? error.message : 'Unknown error'}`, user: user ? user.id.toString() : '' })
       }
     }
     fetchMessages()
   }, [])
 
 
-  const handleClick = async (job) => {
+  const handleClick = async (job: ConversationThread) => {
     try {
       setJobDetails(job.job)
       const resp = await getMessagesByJobId(job.conversation_id)
@@ -36,22 +69,25 @@ export default function Inbox({ user, setUser, userLocation }) {
         setMessages(resp)
         setIsOpen(true)
       }
-    } catch (error) {
-      await errorLog({ error_message: `getMessagesByJobId: ${error.message}`, user: user.id })
+    } catch (error: unknown) {
+      await errorLog({ error_message: `getMessagesByJobId Inbox.tsx:${error instanceof Error ? error.message : 'Unknown error'}`, user: user ? user.id.toString() : '' })
     }
 
   }
 
-  const handleChange = (e) => {
-    setTextArea(e.target.value)
+  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const newValue = e.target.value;
+    setTextArea(newValue);
     setMessage({
-      conversation_id: messages && messages.conversation_id,
-      body: e.target.value
+      conversation_id: message && message.conversation_id || '',
+      body: newValue,
+      // job_id: 
     });
   }
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (!message || !textarea || !textarea.trim()) return;
     try {
       const resp = await postMessage(message)
       if (resp) {

@@ -3,25 +3,40 @@ import Modal from "react-modal";
 import { useState } from 'react';
 import { postMessage } from "../../services/jobs"
 import { verifyUser, errorLog } from '../../services/users';
+import type { User } from "../../App"
 import { TailSpin } from "react-loader-spinner";
+import { checkmark } from 'ionicons/icons';
+import { IonIcon } from '@ionic/react';
 
 Modal.setAppElement("#root");
-export default function MessageModal({ user, setLogInModal, jobId }) {
-  const [openModal, setOpenModal] = useState(false)
-  const [isActive, setIsActive] = useState(false)
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState({})
+
+interface MessageModalProps {
+  user: User | null,
+  jobId?: string,
+  setLogInModal?: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+export interface Message {
+  job_id: string,
+  body: string
+}
+
+export default function MessageModal({ user, setLogInModal, jobId }: MessageModalProps) {
+  const [openModal, setOpenModal] = useState<boolean>(false)
+  const [isActive, setIsActive] = useState<boolean>(false)
+  const [loading, setLoading] = useState<boolean>(false);
+  const [message, setMessage] = useState<Message>({} as Message)
 
 
-  const handleChange = (e) => {
+  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setMessage({
       job_id: jobId,
-      [e.target.name]: e.target.value
+      body: e.target.value
     });
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
     try {
       setLoading(true)
       const resp = await postMessage(message);
@@ -30,15 +45,18 @@ export default function MessageModal({ user, setLogInModal, jobId }) {
         setIsActive(!isActive);
         setLoading(false)
       }
-    } catch (error) {
-      await errorLog({ error_message: `postMessage: ${error.message}`, user: user.id })
+    } catch (error: unknown) {
+      await errorLog({
+        error_message: `postMessage MessageModal.tsx: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        user: user ? user.id.toString() : ''
+      });
     }
   };
 
   const handleClick = async () => {
     try {
       if (user) {
-        const resp = await verifyUser(user.id);
+        const resp = await verifyUser();
         if (resp) {
           setOpenModal(!openModal)
         }
@@ -46,8 +64,11 @@ export default function MessageModal({ user, setLogInModal, jobId }) {
         setLogInModal(prev => !prev)
       }
     }
-    catch (error) {
-      await errorLog({ error_message: `verifyUser: ${error.message}`, user: user.id })
+    catch (error: unknown) {
+      await errorLog({
+        error_message: `verifyUser MessageModal.tsx: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        user: user ? user.id.toString() : ''
+      });
     }
   }
 
@@ -68,7 +89,7 @@ export default function MessageModal({ user, setLogInModal, jobId }) {
               <p className='p-send-message'>Send Message</p>
             </div>
             <div className='textarea'>
-              <textarea rows="7" cols="40" placeholder="Your Message (I'm interested in this job)" autoFocus value={message.body} name="body" onChange={handleChange} />
+              <textarea rows={7} cols={40} placeholder="Your Message (I'm interested in this job)" autoFocus value={message.body} name="body" onChange={handleChange} />
             </div>
             <button className="message-btn">{loading ? <TailSpin
               height="23px"
@@ -84,12 +105,11 @@ export default function MessageModal({ user, setLogInModal, jobId }) {
       <div className={isActive ? 'wrapper' : 'inactive'}>
         <div className={isActive ? 'modal_wrapper active' : ''}>
           <div className="shadow close_btn"></div>
-
           <div className="modal">
             <div className="modal_item s_modal active">
               <div className="modal_body">
                 <div className="s_icon">
-                  <ion-icon name="checkmark"></ion-icon>
+                  <IonIcon icon={checkmark} />
                 </div>
                 <div className="s_text">
                   <h2>Sent</h2>
