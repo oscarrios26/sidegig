@@ -28,7 +28,7 @@ SECRET_KEY = 'django-insecure-d(t#h^(a&+8)at&f^_=aqzpoveajl9t5vvmo1(1t=myf4+wi$e
 DEBUG = True
 AUTH_USER_MODEL = 'sidegig.User'
 
-ALLOWED_HOSTS = ['192.168.1.90', 'localhost', '127.0.0.1', '://herokuapp.com']
+ALLOWED_HOSTS = ['192.168.1.90', 'localhost', '127.0.0.1', '://herokuapp.com', 'sidegig-f084f765969c.herokuapp.com',]
 
 
 INSTALLED_APPS = [
