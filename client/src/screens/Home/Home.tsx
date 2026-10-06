@@ -90,61 +90,78 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
     );
   }
 
-  const renderJobDetailsContent = (currentJob: Job) => (
-    <div className="parent-details">
-      <div className="div-details">
-        <p className="p-title">{currentJob.title}</p>
-        <div className="div-profile">
-          <div>
-            {currentJob?.user?.profile_picture && currentJob.user.profile_picture.trim() !== "" ? (
-              <img
-                src={`${process.env.REACT_APP_WS_PREFIX}/${currentJob.user.profile_picture}`}
-                alt="User profile"
-                className="user-pic"
-              />
-            ) : (
-              <img
-                src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"
-                alt="Default avatar"
-                className="user-pic"
-              />
-            )}
+  const renderJobDetailsContent = (currentJob: Job) => {
+    const isPostOwner = user && currentJob?.user ? user.id.toString() === currentJob.user.id.toString() : false;
+    const isJobAlreadySaved = !!user?.saved_jobs?.some(job => job.id === currentJob.id);
 
+    return (
+      <div className="parent-details">
+        <div className="div-details">
+          <p className="p-title">{currentJob.title}</p>
+          <div className="div-profile">
+            <div>
+              {currentJob?.user?.profile_picture && currentJob.user.profile_picture.trim() !== "" ? (
+                <img
+                  src={`${process.env.REACT_APP_WS_PREFIX}/${currentJob.user.profile_picture}`}
+                  alt="User profile"
+                  className="user-pic"
+                />
+              ) : (
+                <img
+                  src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"
+                  alt="Default avatar"
+                  className="user-pic"
+                />
+              )}
+            </div>
+            <div className="div-username">
+              <p className="p-username">{currentJob.user?.email}</p>
+              <p className="p-joineddate">
+                Joined {moment(currentJob.created_at).format('MMM D, YYYY')}
+              </p>
+            </div>
           </div>
-          <div className="div-username">
-            <p className="p-username">{currentJob.user?.email}</p>
-            <p className="p-joineddate">
-              Joined {moment(currentJob.created_at).format('MMM D, YYYY')}
-            </p>
-          </div>
+          <p className="p-pay">pay: ${currentJob.pay}</p>
+          <p>{`${currentJob.city}, ${currentJob.state}`}</p>
         </div>
-        <p className="p-pay">pay: ${currentJob.pay}</p>
-        <p>{`${currentJob.city}, ${currentJob.state}`}</p>
+        <hr />
+        <div className="description-div">
+          <p>{currentJob.description}</p>
+        </div>
+
+        {!isPostOwner && (
+          <div className="div-btn">
+            <MessageModal
+              jobId={currentJob?.id?.toString() || ""}
+              user={user}
+              setLogInModal={setLogInModal}
+              setIsMobileModalOpen={setIsMobileModalOpen}
+              isMessageModalOpen={isMessageModalOpen}
+              setIsMessageModalOpen={setIsMessageModalOpen}
+            />
+            {isJobAlreadySaved ? (
+              <button
+                className="msg-btn"
+                disabled
+                style={{ backgroundColor: '#cccccc', cursor: 'not-allowed', opacity: '0.7', color: '#666666', border: 'none' }}
+              >
+                Saved <i className="fa fa-bookmark-o"></i>
+              </button>
+            ) : (
+              <button
+                className="msg-btn"
+                onClick={() => handleSaveJob(currentJob)}
+                style={isDisabled}
+              >
+                Save <i className="fa fa-bookmark-o"></i>
+              </button>
+            )}
+            <p className="saved-job-message">{savedMessage}</p>
+          </div>
+        )}
       </div>
-      <hr />
-      <div className="description-div">
-        <p>{currentJob.description}</p>
-      </div>
-      <div className="div-btn">
-        <MessageModal
-          jobId={currentJob?.id?.toString() || ""}
-          user={user}
-          setLogInModal={setLogInModal}
-          setIsMobileModalOpen={setIsMobileModalOpen}
-          isMessageModalOpen={isMessageModalOpen}
-          setIsMessageModalOpen={setIsMessageModalOpen}
-        />
-        {user && user.saved_jobs ? user.saved_jobs.some(job => job.id === currentJob.id) ?
-          <button className="msg-btn" onClick={() => handleSaveJob(currentJob)} disabled style={{ backgroundColor: '#cccccc', cursor: 'not-allowed', opacity: '0.7', color: '#666666', border: 'none' }}>Saved <i className="fa fa-bookmark-o"></i></button>
-          :
-          <button className="msg-btn" onClick={() => handleSaveJob(currentJob)} style={isDisabled}>Save <i className="fa fa-bookmark-o"></i></button>
-          :
-          <button className="msg-btn" onClick={() => handleSaveJob(currentJob)} style={isDisabled}>Save <i className="fa fa-bookmark-o"></i></button>
-        }
-        <p className="saved-job-message">{savedMessage}</p>
-      </div>
-    </div>
-  );
+    );
+  };
 
   const directActiveJob = (jobDescription && jobDescription.user) ? jobDescription : jobs[0];
 

@@ -1,27 +1,26 @@
 import "./Nav.css";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { signOut, errorLog } from "../../services/users";
-import type { User, Location } from "../../App"
+import type { User, Location } from "../../App";
 import JobForm from "../JobForm/JobForm";
 import LogIn from "../LogIn/LogIn";
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import { useState } from "react";
+import React from "react";
 
 export interface NavProps {
   userLocation: Location | null;
-  user: User | null;
-  setUser: React.Dispatch<React.SetStateAction<User | null>>;
-  setTrigger: React.Dispatch<React.SetStateAction<boolean>>;
-  setRender: React.Dispatch<React.SetStateAction<boolean>>;
-  logInModal: boolean;
-  setLogInModal: React.Dispatch<React.SetStateAction<boolean>>;
+  user?: User | null;
+  setUser?: React.Dispatch<React.SetStateAction<User | null>>;
+  setTrigger?: React.Dispatch<React.SetStateAction<boolean>>;
+  setRender?: React.Dispatch<React.SetStateAction<boolean>>;
+  logInModal?: boolean;
+  setLogInModal?: React.Dispatch<React.SetStateAction<boolean>>;
   setIsMobileModalOpen?: React.Dispatch<React.SetStateAction<boolean>>;
   isMobileModalOpen?: boolean;
 }
 
-
-
-export default function Nav({ user, setTrigger, userLocation, setUser, logInModal, setLogInModal, setRender, setIsMobileModalOpen, isMobileModalOpen }: NavProps) {
+export default function Nav({ user, setTrigger, userLocation, setUser, logInModal, setLogInModal, setRender, setIsMobileModalOpen }: NavProps) {
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
 
@@ -42,18 +41,18 @@ export default function Nav({ user, setTrigger, userLocation, setUser, logInModa
       }
     };
     signOutUser();
-  }
+  };
 
   const handleProfile = () => {
     if (!user?.id) return;
     setIsMenuOpen(false);
     navigate(`/profile/${user.id}`);
-  }
+  };
 
   const handleHome = () => {
     setIsMenuOpen(false);
-    setTrigger?.(prev => !prev)
-  }
+    setTrigger?.(prev => !prev);
+  };
 
   const authenticatedOptions = (
     <div className={`auth-div ${isMenuOpen ? "mobile-open" : ""}`}>
@@ -66,10 +65,17 @@ export default function Nav({ user, setTrigger, userLocation, setUser, logInModa
       <Link to={user ? `/${user.id}/inbox` : '/'} onClick={() => setIsMenuOpen(false)}>
         <button className="nav-btn">Inbox <i className="fa fa-envelope"></i></button>
       </Link>
-      {user && <JobForm user={user} setRender={setRender} setIsMenuOpen={setIsMenuOpen} />}
+      {user && setRender && (
+        <JobForm user={user} setRender={setRender} setIsMenuOpen={setIsMenuOpen} />
+      )}
 
       {user && user.profile_picture ? (
-        <img src={`${process.env.REACT_APP_WS_PREFIX}/${user.profile_picture}`} alt="profile-pic" className="profile-pic-nav" onClick={() => handleProfile()} />
+        <img
+          src={`${process.env.REACT_APP_WS_PREFIX}/${user.profile_picture}`}
+          alt="profile-pic"
+          className="profile-pic-nav"
+          onClick={() => handleProfile()}
+        />
       ) : (
         <AccountCircleIcon htmlColor="white" onClick={() => handleProfile()} className="profile-icon" />
       )}
@@ -86,11 +92,17 @@ export default function Nav({ user, setTrigger, userLocation, setUser, logInModa
           sidegig
         </NavLink>
         <div className="location">
-          {userLocation && userLocation.city && <p className="location-p">{`${userLocation.city}, ${userLocation.state}`}</p>}
+          {userLocation && userLocation.city && (
+            <p className="location-p">{`${userLocation.city}, ${userLocation.state}`}</p>
+          )}
         </div>
       </div>
       {user && (
-        <button className={`hamburger-menu ${isMenuOpen ? "active" : ""}`} onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="Toggle Navigation Menu">
+        <button
+          className={`hamburger-menu ${isMenuOpen ? "active" : ""}`}
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          aria-label="Toggle Navigation Menu"
+        >
           <span className="bar"></span>
           <span className="bar"></span>
           <span className="bar"></span>
@@ -98,9 +110,18 @@ export default function Nav({ user, setTrigger, userLocation, setUser, logInModa
       )}
 
       <div className={`div-login ${isMenuOpen ? "mobile-expanded" : ""}`}>
-        {user ? authenticatedOptions :
-          <LogIn logInModal={logInModal} setTrigger={setTrigger} setLogInModal={setLogInModal} setIsMobileModalOpen={setIsMobileModalOpen} isMobileModalOpen={isMobileModalOpen} />
-        }
+        {user ? (
+          authenticatedOptions
+        ) : (
+          setTrigger && setLogInModal && setIsMobileModalOpen && (
+            <LogIn
+              logInModal={logInModal}
+              setTrigger={setTrigger}
+              setLogInModal={setLogInModal}
+              setIsMobileModalOpen={setIsMobileModalOpen}
+            />
+          )
+        )}
       </div>
     </nav>
   );

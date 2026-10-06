@@ -10,7 +10,6 @@ interface InboxProps {
   user: User | null;
   setUser: React.Dispatch<React.SetStateAction<User | null>>;
   userLocation: Location | null;
-  setTrigger?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export type TrimmedUser = Omit<Job, "created_at" | "zip_code">;
@@ -38,14 +37,13 @@ export interface ConversationThread {
   messages: Messages[];
 }
 
-export default function Inbox({ user, setUser, userLocation, setTrigger }: InboxProps) {
+export default function Inbox({ user, setUser, userLocation }: InboxProps) {
   const [inbox, setInbox] = useState<ConversationThread[]>([])
   const [messages, setMessages] = useState<ConversationThread | null>(null)
   const [jobDetails, setJobDetails] = useState<TrimmedUser | null>(null)
   const [message, setMessage] = useState<Message | null>(null)
   const [textarea, setTextArea] = useState<string>('')
   const [isOpen, setIsOpen] = useState<boolean>(false)
-  const [localRender, setLocalRender] = useState<boolean>(false);
   const [showJobInfo, setShowJobInfo] = useState<boolean>(false);
 
   useEffect(() => {
@@ -92,8 +90,8 @@ export default function Inbox({ user, setUser, userLocation, setTrigger }: Inbox
     });
   }
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
     if (!message || !textarea || !textarea.trim() || !message.conversation_id) return;
     try {
       const resp = await postMessage(message)
@@ -128,13 +126,9 @@ export default function Inbox({ user, setUser, userLocation, setTrigger }: Inbox
       userLocation={userLocation}
       user={user}
       setUser={setUser}
-      setTrigger={setTrigger || (() => { })}
-      setRender={setLocalRender}
     >
       <div className="inbox-parent-div">
         <div className="inbox-main-div">
-
-          {/* LEFT SIDEBAR: Threads list */}
           <div className={`inbox-username-div ${isOpen ? 'mobile-hidden' : 'mobile-visible'}`}>
             <h3 className="inbox-heading">Messages</h3>
             {inbox.length === 0 ? (
@@ -162,8 +156,6 @@ export default function Inbox({ user, setUser, userLocation, setTrigger }: Inbox
               ))
             )}
           </div>
-
-          {/* MAIN PANEL: Active Chat Logs */}
           <div className={`inbox-message-div ${isOpen ? 'mobile-visible' : 'mobile-hidden'} ${showJobInfo ? 'show-info-overlay' : ''}`}>
             {isOpen ? (
               <>
@@ -214,8 +206,6 @@ export default function Inbox({ user, setUser, userLocation, setTrigger }: Inbox
               </div>
             )}
           </div>
-
-          {/* RIGHT SIDEBAR: Gig Post Details Panel */}
           <div className={`inbox-job-div ${showJobInfo ? 'mobile-visible-overlay' : 'mobile-hidden'} ${isOpen ? '' : 'desktop-hidden'}`}>
             {jobDetails && Object.keys(jobDetails).length > 0 ? (
               <div className="inbox-job">

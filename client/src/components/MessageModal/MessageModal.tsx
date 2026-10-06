@@ -13,7 +13,6 @@ Modal.setAppElement("#root");
 interface MessageModalProps {
   jobId: string;
   user: User | null;
-  // 1. Made missing props optional (?) so Job.tsx doesn't crash on compilation
   setLogInModal?: React.Dispatch<React.SetStateAction<boolean>>;
   setIsMobileModalOpen?: React.Dispatch<React.SetStateAction<boolean>>;
   isMessageModalOpen?: boolean;
@@ -36,7 +35,6 @@ export default function MessageModal({
   setIsMessageModalOpen: setExternalIsOpen
 }: MessageModalProps) {
 
-  // 2. Added local state fallbacks if the parent component doesn't manage the modal's state
   const [localIsOpen, setLocalIsOpen] = useState<boolean>(false);
   const isModalOpen = externalIsOpen !== undefined ? externalIsOpen : localIsOpen;
   const changeModalState = (open: boolean) => {

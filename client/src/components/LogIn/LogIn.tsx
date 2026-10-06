@@ -11,10 +11,9 @@ Modal.setAppElement("#root");
 
 interface LogInProps {
   setTrigger: React.Dispatch<React.SetStateAction<boolean>>;
-  logInModal: boolean;
+  logInModal?: boolean;
   setLogInModal: React.Dispatch<React.SetStateAction<boolean>>;
   setIsMobileModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  isMobileModalOpen: boolean;
 }
 
 export interface JobFormValues {
@@ -31,7 +30,7 @@ const initialFormValues = {
   errorMsg: "",
 };
 
-export default function LogIn({ setTrigger, logInModal, setLogInModal, setIsMobileModalOpen, isMobileModalOpen }: LogInProps) {
+export default function LogIn({ setTrigger, logInModal, setLogInModal, setIsMobileModalOpen }: LogInProps) {
   const navigate = useNavigate();
 
   const [open, setOpen] = useState<boolean>(false)
@@ -41,7 +40,7 @@ export default function LogIn({ setTrigger, logInModal, setLogInModal, setIsMobi
   const [credentials, setCredentials] = useState<JobFormValues>(initialFormValues);
 
   useEffect(() => {
-    setOpen(logInModal)
+    logInModal && setOpen(logInModal)
   }, [logInModal])
 
 
@@ -62,7 +61,6 @@ export default function LogIn({ setTrigger, logInModal, setLogInModal, setIsMobi
       setLoading(true);
       const resp = await logIn(userCredentials)
       if (resp) {
-
         setOpen(false)
         navigate("/");
         setTrigger((prev) => !prev)

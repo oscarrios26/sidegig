@@ -1,68 +1,127 @@
 .main-div {
   display: flex;
   flex-direction: column;
-  max-width: 960px;
+  max-width: 1000px;
   margin: 0 auto;
-  margin-top: 100px;
-}
-
-.card-div {
-  display: flex;
-  padding: 15px 10px 15px 10px;
-}
-
-.fa-trash-o {
-  font-size: 25px;
-  margin-right: 100px;
-}
-
-.fa-trash-o:hover {
-  cursor: pointer;
-}
-
-.trash-div {
-  width: 100%;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.saved-jobs-userpic {
-  margin-right: 20px;
-}
-
-.saved-jobs-div {
-  width: 700px;
-}
-
-.saved-jobs-div:hover {
-  cursor: pointer;
+  margin-top: 120px;
+  padding: 0 20px;
+  box-sizing: border-box;
 }
 
 .p-saved-jobs {
   text-align: center;
-  font-size: 2.5rem;
-  font-family: "Helvetica, sans-serif";
+  font-size: 2rem;
+  font-weight: 500;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #0f172a;
+  margin-bottom: 32px;
+  letter-spacing: -0.5px;
+}
+
+.card-div {
+  display: flex;
+  align-items: center;
+  padding: 20px 24px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid transparent;
+}
+
+.card-div:hover {
+  background-color: #ffffff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0, 0, 0, 0.03);
+  border-color: rgba(226, 232, 240, 0.8);
+}
+
+.saved-jobs-userpic {
+  margin-right: 20px;
+  flex-shrink: 0;
+}
+
+.saved-jobs-userpic img {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: #f1f5f9;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.saved-jobs-div {
+  flex-grow: 1;
+  min-width: 0;
+  cursor: pointer;
+  padding-right: 20px;
 }
 
 .p-job-title {
-  font-size: 20px;
-  font-weight: 550;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0 0 4px 0;
+  transition: color 0.15s ease;
+}
+
+.card-div:hover .p-job-title {
+  color: #2563eb;
+}
+
+.p-job-city {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #475569;
+  font-size: 14px;
+  margin: 0 0 4px 0;
 }
 
 .p-job-date {
-  color: rgb(107, 106, 106);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #94a3b8;
+  font-size: 13px;
+  margin: 0;
+}
+
+.trash-div {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.fa-trash-o {
+  font-size: 20px;
+  color: #94a3b8;
+  padding: 10px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fa-trash-o:hover {
+  color: #ef4444;
+  background-color: #fef2f2;
 }
 
 .hr-jobs {
-  border-top: 1px solid rgb(192, 192, 192);
-  width: 50%;
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  width: 100%;
+  margin: 12px 0;
+  transition: opacity 0.2s ease;
+}
+
+.card-div:hover+.hr-jobs {
+  opacity: 0;
 }
 
 .p-no-jobs {
-  font-size: 30px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.25rem;
   text-align: center;
-  margin-top: 100px;
-  color: rgb(151, 148, 148);
+  margin-top: 80px;
+  color: #64748b;
+  font-weight: 500;
 }
 
 @media (max-width: 768px) {
