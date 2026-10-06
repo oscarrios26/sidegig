@@ -11,12 +11,13 @@
   text-decoration: underline;
 }
 
-.parent-modal-div {
-  border: 1px solid #101213;
+.parent-modal-signup {
   background-color: white;
-  border-radius: 5px;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.08);
   width: 400px;
-  height: 480px;
+  height: 580px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -38,7 +39,7 @@
   margin: 5px 0px;
   width: 260px;
   height: 25px;
-  border: 1px solid rgba(0, 0, 0, 0.635);
+  border: 1px solid rgb(129, 126, 126);
   padding-left: 5px;
 }
 
@@ -78,6 +79,7 @@
   top: 25px;
   right: 10px;
   cursor: pointer;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 .exit-signup:hover {
@@ -99,4 +101,31 @@
 .su-eye {
   position: relative;
   right: 25px;
+}
+
+@media (max-width: 768px) {
+  .parent-modal-signup {
+    width: 370px;
+    height: 600px;
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    top: 55%;
+    left: 50%;
+  }
+
+  .signup-text {
+    display: flex;
+    justify-content: center;
+    width: 280px;
+  }
+
+  .su-eye {
+    position: relative;
+    top: -30px;
+    left: 270px;
+  }
+
+  .exit-signup {
+    color: rgb(91, 150, 233);
+    top: 45px;
+  }
 }

@@ -1,15 +1,15 @@
 .log-in {
   color: white;
   cursor: pointer;
-  margin-top: 48px;
 }
 
 .parent-modal-div {
-  border: 1px solid #101213;
+  border-radius: 16px;
+  border: 1px solid #cbd5e1;
+  box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
   background-color: white;
-  border-radius: 5px;
   width: 400px;
-  height: 480px;
+  height: 580px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -39,8 +39,9 @@
 .text {
   width: 300px;
   height: 30px;
-  border: 1px solid rgba(0, 0, 0, 0.635);
+  border: 1px solid rgb(129, 126, 126);
   padding-left: 5px;
+  margin-bottom: 10px;
 }
 
 .text::placeholder {
@@ -53,10 +54,22 @@
   margin-top: 40px;
 }
 
-.logIn-btn {
+.log-in {
   height: 25px;
   width: 130px;
   font-size: 1.2rem;
+  border: none;
+  background-color: rgb(59, 111, 176);
+  color: white;
+}
+
+.log-in:hover {
+  cursor: pointer;
+}
+
+.logIn-btn {
+  font-size: 1.2rem;
+  padding: 2px 30px;
   border-radius: 60px;
   border: 1px solid rgb(91, 150, 233);
   cursor: pointer;
@@ -65,10 +78,6 @@
   margin-top: 10px;
 }
 
-.logIn-btn:hover {
-  cursor: pointer;
-  opacity: .75;
-}
 
 .login-title {
   font-size: 2.5rem;
@@ -83,13 +92,15 @@
 
 .exit-login {
   position: relative;
-  right: 3px;
+  right: 8px;
   top: 8px;
-  font-size: 20px;
+  font-size: 23px;
   border: none;
   background-color: white;
   cursor: pointer;
+  font-family: Arial, Helvetica, sans-serif;
 }
+
 
 .div-errormsg {
   color: red;
@@ -101,7 +112,7 @@
 
 .eye {
   position: absolute;
-  top: 205px;
+  top: 225px;
   right: 55px;
 }
 
@@ -112,4 +123,23 @@
 .p-password:hover {
   text-decoration: underline;
   cursor: pointer;
+}
+
+
+
+
+@media (max-width: 768px) {
+  .parent-modal-div {
+    width: 370px;
+    height: 600px;
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    top: 55%;
+    left: 50%;
+  }
+
+  .credentials-form .text,
+  .flex-form-signup .signup-text,
+  .credentials-form-reset .text {
+    font-size: 16px;
+  }
 }

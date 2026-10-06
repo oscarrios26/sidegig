@@ -71,3 +71,203 @@
 .job-p:hover {
   text-decoration: underline;
 }
+
+@media (max-width: 768px) {
+
+  .profile-parent {
+    flex-direction: column;
+    margin-top: 80px;
+    padding: 0 16px;
+    gap: 24px;
+  }
+
+  .user-picture {
+    width: 100%;
+    min-width: 100%;
+    height: auto;
+    background-color: #f8fafc;
+    border-radius: 20px;
+    padding: 24px;
+    box-sizing: border-box;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  }
+
+  .image-div {
+    justify-content: center;
+    align-items: center;
+  }
+
+  .image-div label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .image-icon {
+    font-size: 48px !important;
+    color: #2563eb;
+    background: #eff6ff;
+    padding: 16px;
+    border-radius: 50%;
+    box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.1);
+  }
+
+  .image-btn {
+    width: 100%;
+    height: 44px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 12px;
+    margin-top: 12px;
+    box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+  }
+
+  .user-jobs {
+    width: 100%;
+    margin-top: 0 !important;
+  }
+
+  .card {
+    background-color: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    box-sizing: border-box;
+  }
+
+  .title-div {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .title-div>p {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .delete-btn {
+    height: 36px;
+    width: 80px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 10px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.2);
+  }
+
+  .pay {
+    font-size: 1.15rem;
+    margin: 8px 0 12px 0;
+    color: #2563eb;
+  }
+
+  .location-div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    color: #64748b;
+    font-size: 0.9rem;
+  }
+
+  .location-div p {
+    margin: 0;
+  }
+
+  .timestamp {
+    font-size: 0.85rem;
+    color: #94a3b8;
+  }
+
+  .card hr {
+    display: none;
+  }
+
+  .right-aside {
+    display: none;
+  }
+
+  .user-picture {
+    width: 100%;
+    min-width: 100%;
+    height: auto;
+    background-color: #f8fafc;
+    border-radius: 20px;
+    padding: 24px;
+    box-sizing: border-box;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .image-div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 280px;
+    position: static;
+  }
+
+  .image-div form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .image-div label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .image-icon {
+    font-size: 40px !important;
+    color: #2563eb;
+    background: #eff6ff;
+    padding: 16px;
+    border-radius: 50%;
+    box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.1);
+    margin: 0 auto;
+    display: block;
+  }
+
+  .image-name {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin: 6px 0 !important;
+    text-align: center;
+    word-break: break-all;
+    font-weight: 500;
+  }
+
+  .image-btn {
+    width: 100%;
+    height: 42px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 12px;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+    box-sizing: border-box;
+  }
+
+}

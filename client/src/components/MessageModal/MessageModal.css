@@ -15,7 +15,7 @@ textarea {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%)
+  transform: translate(-50%, -50%);
 }
 
 .parent-comment-div {
@@ -35,8 +35,6 @@ textarea {
 }
 
 .message-btn {
-  height: 25px;
-  width: 130px;
   font-size: 1.2rem;
   border-radius: 60px;
   border: 1px solid rgb(91, 150, 233);
@@ -44,28 +42,12 @@ textarea {
   background-color: rgb(91, 150, 233);
   color: white;
   margin-top: 40px;
-}
-
-.exit-message-modal {
-  font-size: 20px;
-  position: relative;
-  right: -380px;
-  top: -17px;
+  padding: 3px 35px;
 }
 
 .exit-message-modal:hover {
   cursor: pointer;
 }
-
-
-
-
-
-
-
-
-
-
 
 :root {
   --bg-clr: #00599f;
@@ -250,4 +232,39 @@ textarea {
 
 .inactive {
   display: none;
+}
+
+.msg-text {
+  outline: none;
+}
+
+@media (max-width: 768px) {
+  .messageModal {
+    width: 80%;
+    border-radius: 16px;
+    border: 1px solid #cbd5e1;
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  .exit-message-modal {
+    font-size: 20px;
+    position: relative;
+    left: 305px;
+    top: -20px;
+  }
+
+  .msg-text {
+    border: 1px solid #ccc;
+    font-size: 16px;
+    width: 100%;
+    box-sizing: border-box;
+    display: block;
+    resize: vertical;
+  }
+
+  .msg-text::placeholder {
+    font-size: 16px;
+  }
 }
