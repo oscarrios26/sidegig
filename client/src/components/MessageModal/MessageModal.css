@@ -8,14 +8,23 @@ textarea {
 .messageModal {
   border: 1px solid #101213;
   background-color: white;
-  border-radius: 5px;
+  border-radius: 16px;
+  border: 1px solid #cbd5e1;
+  box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
   width: 400px;
   height: 480px;
-  box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  outline: none;
+}
+
+.exit-message-modal {
+  font-size: 20px;
+  position: relative;
+  left: 375px;
+  top: -10px;
 }
 
 .parent-comment-div {

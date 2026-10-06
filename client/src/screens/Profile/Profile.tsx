@@ -133,7 +133,6 @@ export default function Profile({ userLocation, user, setUser, setTrigger }: Pro
       setSpin(true);
       const resp = await deleteJob(id)
       if (resp) {
-
         setRender(!render)
       }
     } catch (error) {
