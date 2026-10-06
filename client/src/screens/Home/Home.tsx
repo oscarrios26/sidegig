@@ -96,11 +96,20 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
         <p className="p-title">{currentJob.title}</p>
         <div className="div-profile">
           <div>
-            {currentJob.user?.profile_picture ? (
-              <img src={`${process.env.REACT_APP_WS_PREFIX}/${currentJob.user.profile_picture}`} alt="user-pic" className="user-pic" />
+            {currentJob?.user?.profile_picture && currentJob.user.profile_picture.trim() !== "" ? (
+              <img
+                src={`${process.env.REACT_APP_WS_PREFIX}/${currentJob.user.profile_picture}`}
+                alt="User profile"
+                className="user-pic"
+              />
             ) : (
-              <img src="https://pixabay.com" alt="user-pic" className="user-pic" />
+              <img
+                src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"
+                alt="Default avatar"
+                className="user-pic"
+              />
             )}
+
           </div>
           <div className="div-username">
             <p className="p-username">{currentJob.user?.email}</p>
