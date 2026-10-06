@@ -3,7 +3,7 @@ import axios from "axios";
 const api = axios.create({
   baseURL: process.env.NODE_ENV === "production"
     ? `${process.env.REACT_APP_API}`
-    : "http://192.168.1.90:8000",
+    : 'http://localhost:8000/',
 });
 
 const getToken = () => {

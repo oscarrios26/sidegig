@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+import dj_database_url
 from dotenv import load_dotenv 
 load_dotenv() 
 
@@ -27,7 +28,7 @@ SECRET_KEY = 'django-insecure-d(t#h^(a&+8)at&f^_=aqzpoveajl9t5vvmo1(1t=myf4+wi$e
 DEBUG = True
 AUTH_USER_MODEL = 'sidegig.User'
 
-ALLOWED_HOSTS = ['192.168.1.90', 'localhost', '127.0.0.1']
+ALLOWED_HOSTS = ['192.168.1.90', 'localhost', '127.0.0.1', '://herokuapp.com']
 
 
 INSTALLED_APPS = [
@@ -45,6 +46,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     "django.middleware.common.CommonMiddleware",
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -78,14 +80,16 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'sidegig',
-        'USER': 'sidegig_admin',
-        'PASSWORD': '2125Brookshire$',
-        'HOST': '127.0.0.1',                  
-        'PORT': '5432',                       
-    }
+    'default': dj_database_url.parse(os.environ.get('DATABASE_URL')) 
+               if os.environ.get('DATABASE_URL') 
+               else {
+                   'ENGINE': 'django.db.backends.postgresql',
+                   'NAME': 'sidegig',
+                   'USER': 'sidegig_admin',
+                   'PASSWORD': '2125Brookshire$',
+                   'HOST': '127.0.0.1',                  
+                   'PORT': '5432',
+               }
 }
 
 
@@ -122,7 +126,14 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STORAGES = {
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
