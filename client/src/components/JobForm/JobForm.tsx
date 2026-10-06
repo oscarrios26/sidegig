@@ -10,6 +10,7 @@ Modal.setAppElement("#root");
 interface JobFormProps {
   user: User | null;
   setRender: React.Dispatch<React.SetStateAction<boolean>>;
+  setIsMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export interface JobFormValues {
@@ -30,14 +31,14 @@ const initialFormValues = {
   zip_code: "",
 };
 
-export default function JobForm({ user, setRender }: JobFormProps) {
+export default function JobForm({ user, setRender, setIsMenuOpen }: JobFormProps) {
   const [modal, setModal] = useState<boolean>(false)
   const [loading, setLoading] = useState<boolean>(false);
   const [message, setMessage] = useState<string>("");
   const [myStyle, setMyStyle] = useState<React.CSSProperties>({});
   const [jobPost, setJobPost] = useState<JobFormValues>(initialFormValues)
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setJobPost({
       ...jobPost,
       [event.target.name]: event.target.value,
@@ -52,7 +53,7 @@ export default function JobForm({ user, setRender }: JobFormProps) {
       if (resp) {
         setJobPost(initialFormValues)
         setModal(!modal)
-        setRender((prev) => !prev)
+        setRender?.((prev) => !prev)
       }
     } catch (error: unknown) {
       setMyStyle({ color: "red" })
@@ -72,9 +73,14 @@ export default function JobForm({ user, setRender }: JobFormProps) {
     setMessage("")
   }
 
+  const handleClick = () => {
+    setModal(!modal)
+    setIsMenuOpen(false)
+  }
+
   return (
     <>
-      <button onClick={() => setModal(!modal)} className='listjob-btn'>
+      <button onClick={handleClick} className='listjob-btn'>
         Post a Job
       </button>
       <div>

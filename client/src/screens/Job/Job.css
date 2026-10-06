@@ -2,6 +2,7 @@
   width: 700px;
   margin: 0 auto;
   margin-top: 150px;
+
 }
 
 .profile-pic {
@@ -26,4 +27,15 @@
 
 .post-date {
   font-style: italic;
+}
+
+@media (max-width: 768px) {
+  .job-parent-div {
+    width: 90%;
+  }
+
+  .btn-div {
+    flex-direction: column;
+    align-items: center;
+  }
 }

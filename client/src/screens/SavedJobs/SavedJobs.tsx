@@ -56,7 +56,7 @@ export default function SavedJobs({ userLocation, user, setUser }: SaveJobsProps
 
 
   return (
-    <Layout location={userLocation} user={user} setUser={setUser}>
+    <Layout userLocation={userLocation} user={user} setUser={setUser}>
       <div className="main-div">
         <p className="p-saved-jobs">Saved Jobs</p>
         {!savedJob.length ?

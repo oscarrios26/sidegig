@@ -1,20 +1,15 @@
 import Nav from "../Nav/Nav";
 import "./Layout.css";
+import type { NavProps } from "../Nav/Nav";
 
-interface LayoutProps {
-  location?: any;
-  user?: any;
-  setUser?: any;
-  setTrigger?: any;
-  setRender?: any;
-  children: any;
-  logInModal?: boolean;
-  setLogInModal?: React.Dispatch<React.SetStateAction<boolean>>;
+interface LayoutProps extends NavProps {
+  children: React.ReactNode;
 }
-export default function Layout({ location, user, setUser, setTrigger, children, logInModal, setLogInModal, setRender }:) {
+
+export default function Layout({ children, ...navProps }: LayoutProps) {
   return (
     <div className="layout-flex">
-      <Nav location={location} setUser={setUser} user={user} setTrigger={setTrigger} logInModal={logInModal} setLogInModal={setLogInModal} setRender={setRender} />
+      <Nav {...navProps} />
       <div>{children}</div>
     </div>
   );

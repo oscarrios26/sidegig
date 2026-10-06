@@ -27,7 +27,7 @@ SECRET_KEY = 'django-insecure-d(t#h^(a&+8)at&f^_=aqzpoveajl9t5vvmo1(1t=myf4+wi$e
 DEBUG = True
 AUTH_USER_MODEL = 'sidegig.User'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['192.168.1.90', 'localhost', '127.0.0.1']
 
 
 INSTALLED_APPS = [
@@ -146,7 +146,7 @@ REST_FRAMEWORK = {
 from datetime import timedelta
 
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=25),
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=50),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
     'ROTATE_REFRESH_TOKENS': False,
     'BLACKLIST_AFTER_ROTATION': True,
@@ -175,6 +175,7 @@ SIMPLE_JWT = {
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:8000",
+    "http://192.168.1.90:3000",
 ]
 
 CORS_ALLOW_METHODS = (

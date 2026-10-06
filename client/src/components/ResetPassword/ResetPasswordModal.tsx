@@ -6,17 +6,22 @@ import Modal from "react-modal";
 
 Modal.setAppElement("#root");
 
-export default function ResetPasswordModal({ resetModal, setResetModal }) {
-  const [loading, setLoading] = useState(false);
-  const [email, setEmail] = useState('')
-  const [modalMsg, setModalMsg] = useState(false)
+interface ResetPasswordModalProps {
+  setResetModal: React.Dispatch<React.SetStateAction<boolean>>;
+  resetModal: boolean;
+}
+
+export default function ResetPasswordModal({ resetModal, setResetModal }: ResetPasswordModalProps) {
+  const [loading, setLoading] = useState<boolean>(false);
+  const [email, setEmail] = useState<string>('')
+  const [modalMsg, setModalMsg] = useState<boolean>(false)
 
   const handleExitModal = () => {
     setResetModal(!resetModal)
     setEmail('')
   }
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     try {
       setLoading(true)
@@ -24,10 +29,14 @@ export default function ResetPasswordModal({ resetModal, setResetModal }) {
       if (resp) {
         setResetModal(!resetModal)
         setModalMsg(!modalMsg)
-        setLoading(false)
       }
-    } catch (error) {
-      await errorLog({ error_message: `resetPasswordVerification: ${error.message}`, user: email })
+    } catch (error: unknown) {
+      await errorLog({
+        error_message: `resetPasswordVerification ResetPasswordModal.tsx: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        user: email
+      });
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -43,7 +52,7 @@ export default function ResetPasswordModal({ resetModal, setResetModal }) {
               placeholder="email"
               className="text"
               required
-              value={email.email}
+              value={email}
               onChange={(event) => setEmail(event.target.value)}
               name="email" />
             <button className="reset-btn">{loading ? <TailSpin
@@ -58,7 +67,6 @@ export default function ResetPasswordModal({ resetModal, setResetModal }) {
           </form>
         </div>
       </Modal>
-
       <Modal isOpen={modalMsg} className="modal-msg">
         <div className="modal-div-reset">
           <button className="exit-msg" onClick={() => setModalMsg(!modalMsg)}>X</button>

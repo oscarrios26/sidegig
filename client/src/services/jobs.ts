@@ -19,7 +19,7 @@ interface Job {
 interface Message {
   job_id: string,
   body: string
-  conversation_id: string
+  conversation_id?: string
 }
 
 export const getJobs = async () => {

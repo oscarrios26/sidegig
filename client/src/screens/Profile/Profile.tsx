@@ -148,7 +148,7 @@ export default function Profile({ userLocation, user, setUser, setTrigger }: Pro
 
 
   return (
-    <Layout location={userLocation} user={user} setUser={setUser} setTrigger={setTrigger} setRender={setRender}>
+    <Layout userLocation={userLocation} user={user} setUser={setUser} setTrigger={setTrigger} setRender={setRender}>
       <div className="profile-parent">
         <div className="user-picture">
           <div className="image-div">

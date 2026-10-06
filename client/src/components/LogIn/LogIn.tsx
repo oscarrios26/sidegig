@@ -9,33 +9,50 @@ import ResetPasswordModal from "../ResetPassword/ResetPasswordModal";
 
 Modal.setAppElement("#root");
 
-export default function LogIn({ setTrigger, logInModal, setLogInModal }) {
+interface LogInProps {
+  setTrigger: React.Dispatch<React.SetStateAction<boolean>>;
+  logInModal: boolean;
+  setLogInModal: React.Dispatch<React.SetStateAction<boolean>>;
+  setIsMobileModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  isMobileModalOpen: boolean;
+}
+
+export interface JobFormValues {
+  password: string,
+  email: string,
+  isError: boolean,
+  errorMsg: string,
+}
+
+const initialFormValues = {
+  password: "",
+  email: "",
+  isError: false,
+  errorMsg: "",
+};
+
+export default function LogIn({ setTrigger, logInModal, setLogInModal, setIsMobileModalOpen, isMobileModalOpen }: LogInProps) {
   const navigate = useNavigate();
 
-  const [open, setOpen] = useState(false)
-  const [resetModal, setResetModal] = useState(false)
-  const [loading, setLoading] = useState(false);
-  const [passwordEye, setPasswordEye] = useState(false)
-  const [credentials, setCredentials] = useState({
-    password: "",
-    email: "",
-    isError: false,
-    errorMsg: "",
-  });
+  const [open, setOpen] = useState<boolean>(false)
+  const [resetModal, setResetModal] = useState<boolean>(false)
+  const [loading, setLoading] = useState<boolean>(false);
+  const [passwordEye, setPasswordEye] = useState<boolean>(false)
+  const [credentials, setCredentials] = useState<JobFormValues>(initialFormValues);
 
   useEffect(() => {
     setOpen(logInModal)
   }, [logInModal])
 
 
-  const handleChange = (e) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setCredentials({
       ...credentials,
       [e.target.name]: e.target.value
     });
   };
 
-  const onLogIn = async (event) => {
+  const onLogIn = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     try {
       const userCredentials = {
@@ -45,20 +62,24 @@ export default function LogIn({ setTrigger, logInModal, setLogInModal }) {
       setLoading(true);
       const resp = await logIn(userCredentials)
       if (resp) {
-        setLoading(false);
+
         setOpen(false)
         navigate("/");
         setTrigger((prev) => !prev)
       }
-    } catch (error) {
+    } catch (error: unknown) {
       setCredentials({
         isError: true,
         errorMsg: "Invalid Credentials",
         email: "",
         password: "",
       });
+      await errorLog({
+        error_message: `logIn LogIn.tsx: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        user: credentials.email
+      });
+    } finally {
       setLoading(false);
-      await errorLog({ error_message: `logIn: ${error.message}`, user: credentials.email })
     }
   };
 
@@ -81,7 +102,8 @@ export default function LogIn({ setTrigger, logInModal, setLogInModal }) {
   }
 
   function showPassword() {
-    let input = document.getElementById("email-input");
+    let input = document.getElementById("email-input") as HTMLInputElement | null;
+    if (!input) return
     if (input.type === "password") {
       input.type = "text";
       setPasswordEye(true)
@@ -91,9 +113,16 @@ export default function LogIn({ setTrigger, logInModal, setLogInModal }) {
     }
   }
 
+  const handleCloseModal = () => {
+    if (setIsMobileModalOpen) {
+      setIsMobileModalOpen(false)
+    }
+    setOpen(!open)
+  }
+
   return (
     <>
-      <button className="log-in" onClick={() => setOpen(!open)}>Log In</button>
+      <button className="log-in" onClick={() => handleCloseModal()}>Log In</button>
       <div>
         <Modal isOpen={open} className="parent-modal-div">
           <div className="exitlogin-div">
@@ -111,7 +140,7 @@ export default function LogIn({ setTrigger, logInModal, setLogInModal }) {
                 value={credentials.email}
                 name="email"
                 onChange={handleChange} />
-              <div>
+              <div className="password-wrapper-track">
                 <input
                   type="password"
                   placeholder="password"
@@ -120,13 +149,15 @@ export default function LogIn({ setTrigger, logInModal, setLogInModal }) {
                   required
                   value={credentials.password}
                   name="password"
-                  onChange={handleChange} />
-                {passwordEye ?
+                  onChange={handleChange}
+                />
+                {passwordEye ? (
                   <i className="fa fa-eye-slash eye" onClick={showPassword}></i>
-                  :
+                ) : (
                   <i className="fa fa-eye eye" onClick={showPassword}></i>
-                }
+                )}
               </div>
+
               <button className="logIn-btn">{loading ? <TailSpin
                 height="23px"
                 width="100%"
@@ -138,7 +169,7 @@ export default function LogIn({ setTrigger, logInModal, setLogInModal }) {
               </button>
             </form>
             <div className="sign-up-div">
-              Don't have an account? <SignUp setOpen={setOpen} setTrigger={setTrigger} />
+              Don't have an account? <SignUp setOpen={setOpen} open={open} setTrigger={setTrigger} />
             </div>
             <p className="p-password" onClick={handleOpenModal}>Forgot your password?</p>
           </div>

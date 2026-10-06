@@ -2,60 +2,85 @@ import "./SignUp.css";
 import { useState } from "react";
 import { signUp, errorLog } from "../../services/users";
 import { TailSpin } from "react-loader-spinner";
+import axios from 'axios';
 import Modal from "react-modal";
 
 Modal.setAppElement("#root");
-export default function SignUp({ setOpen, setTrigger }) {
-  const [modal, setModal] = useState(false)
-  const [loading, setLoading] = useState(false);
-  const [passwordEye, setPasswordEye] = useState(false)
-  const [credentials, setCredentials] = useState({
-    first_name: "",
-    last_name: "",
-    email: "",
-    password: "",
-    isError: false,
-    errorMsg: "",
-  });
 
-  const handleChange = (e) => {
+interface SignUpProps {
+  setTrigger: React.Dispatch<React.SetStateAction<boolean>>;
+  setOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  open: boolean;
+}
+
+export interface SignUpValues {
+  first_name: string,
+  last_name: string,
+  email: string,
+  password: string,
+  isError: boolean,
+  errorMsg: string,
+}
+
+const initialFormValues = {
+  first_name: "",
+  last_name: "",
+  email: "",
+  password: "",
+  isError: false,
+  errorMsg: "",
+};
+
+export default function SignUp({ setOpen, open, setTrigger }: SignUpProps) {
+  const [modal, setModal] = useState<boolean>(false)
+  const [loading, setLoading] = useState<boolean>(false);
+  const [passwordEye, setPasswordEye] = useState<boolean>(false)
+  const [credentials, setCredentials] = useState(initialFormValues);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setCredentials({
       ...credentials,
       [e.target.name]: e.target.value,
     });
   };
 
-  const onSignUp = async (event) => {
+  const onSignUp = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     try {
       setLoading(true);
       const resp = await signUp(credentials);
       if (resp) {
-        setLoading(false);
         setTrigger(prev => !prev)
       }
-    } catch (error) {
-      if (error.response.data.message === "email already exist.") {
-        setCredentials({
-          email: "",
-          password: "",
-          first_name: "",
-          last_name: "",
-          isError: true,
-          errorMsg: error.response.data.message
-        })
-      } else if (error.message === "Request failed with status code 500") {
-        setCredentials({
-          email: "",
-          password: "",
-          first_name: "",
-          last_name: "",
-          isError: true,
-          errorMsg: "username already exist."
-        })
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        const serverMessage = error.response?.data?.message;
+        if (serverMessage === "email already exist.") {
+          setCredentials({
+            email: "",
+            password: "",
+            first_name: "",
+            last_name: "",
+            isError: true,
+            errorMsg: serverMessage
+          })
+        } else if (error.message === "Request failed with status code 500") {
+          setCredentials({
+            email: "",
+            password: "",
+            first_name: "",
+            last_name: "",
+            isError: true,
+            errorMsg: "username already exist."
+          })
+        }
       }
+      await errorLog({
+        error_message: `SignUp SignUp.tsx: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        user: credentials.email
+      });
+    } finally {
       setLoading(false);
-      await errorLog({ error_message: `signUp : ${error.message}`, user: credentials.email })
     }
   };
 
@@ -65,7 +90,8 @@ export default function SignUp({ setOpen, setTrigger }) {
   }
 
   function showPassword() {
-    let input = document.getElementById("password-input-signup");
+    let input = document.getElementById("password-input-signup") as HTMLInputElement | null;
+    if (!input) return
     if (input.type === "password") {
       input.type = "text";
       setPasswordEye(true)
@@ -73,6 +99,10 @@ export default function SignUp({ setOpen, setTrigger }) {
       input.type = "password";
       setPasswordEye(false)
     }
+  }
+
+  const handleCloseModal = () => {
+    setModal(!modal);
   }
 
   const pass = credentials.password;
@@ -84,7 +114,7 @@ export default function SignUp({ setOpen, setTrigger }) {
   return (
     <div>
       <div>
-        <button className="sign-up-btn" onClick={() => setModal(!modal)}>Sign up</button>
+        <button className="sign-up-btn" onClick={() => handleCloseModal()}>Sign up</button>
       </div>
       <div>
         <Modal isOpen={modal} className="parent-modal-signup">
@@ -99,7 +129,7 @@ export default function SignUp({ setOpen, setTrigger }) {
               value={credentials.first_name}
               name="first_name"
               required
-              maxLength="30"
+              maxLength={30}
               onChange={handleChange}
             />
             <input
@@ -109,7 +139,7 @@ export default function SignUp({ setOpen, setTrigger }) {
               value={credentials.last_name}
               name="last_name"
               required
-              maxLength="30"
+              maxLength={30}
               onChange={handleChange}
             />
             <input
@@ -119,7 +149,7 @@ export default function SignUp({ setOpen, setTrigger }) {
               value={credentials.email}
               name="email"
               required
-              maxLength="30"
+              maxLength={30}
               onChange={handleChange}
             />
             <div>
@@ -131,7 +161,7 @@ export default function SignUp({ setOpen, setTrigger }) {
                 value={pass}
                 name="password"
                 required
-                maxLength="30"
+                maxLength={30}
                 onChange={handleChange}
               />
               {passwordEye ?
@@ -151,7 +181,6 @@ export default function SignUp({ setOpen, setTrigger }) {
                 </div>
               </div>
             </div>
-
             <button className="signup-button">{loading ? <div className="sign-up-spinner">
               <TailSpin
                 height="23px"

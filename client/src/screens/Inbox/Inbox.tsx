@@ -10,24 +10,25 @@ interface InboxProps {
   user: User | null;
   setUser: React.Dispatch<React.SetStateAction<User | null>>;
   userLocation: Location | null;
+  setTrigger?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-export type TrimmedUser = Omit<Job, "created_at" | "zip_code" | "user">;
+export type TrimmedUser = Omit<Job, "created_at" | "zip_code">;
 
 export interface Messages {
-  body: string,
-  conversation_id: string,
-  created_at: string,
-  id: number,
-  is_read: boolean,
-  job: Job,
-  sender: JobUser
+  body: string;
+  conversation_id: string;
+  created_at: string;
+  id: string;
+  is_read: boolean;
+  job: Job;
+  sender: JobUser;
 }
 
 export interface Message {
-  body: string,
-  conversation_id: string
-  job_id: string
+  body: string;
+  conversation_id?: string;
+  job_id: string;
 }
 
 export interface ConversationThread {
@@ -37,14 +38,15 @@ export interface ConversationThread {
   messages: Messages[];
 }
 
-
-export default function Inbox({ user, setUser, userLocation }: InboxProps) {
+export default function Inbox({ user, setUser, userLocation, setTrigger }: InboxProps) {
   const [inbox, setInbox] = useState<ConversationThread[]>([])
-  const [messages, setMessages] = useState<ConversationThread[]>([])
+  const [messages, setMessages] = useState<ConversationThread | null>(null)
   const [jobDetails, setJobDetails] = useState<TrimmedUser | null>(null)
   const [message, setMessage] = useState<Message | null>(null)
   const [textarea, setTextArea] = useState<string>('')
   const [isOpen, setIsOpen] = useState<boolean>(false)
+  const [localRender, setLocalRender] = useState<boolean>(false);
+  const [showJobInfo, setShowJobInfo] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchMessages = async () => {
@@ -60,47 +62,55 @@ export default function Inbox({ user, setUser, userLocation }: InboxProps) {
     fetchMessages()
   }, [])
 
-
-  const handleClick = async (job: ConversationThread) => {
+  const handleClick = async (thread: ConversationThread) => {
     try {
-      setJobDetails(job.job)
-      const resp = await getMessagesByJobId(job.conversation_id)
+      setJobDetails(thread.job)
+      const resp = await getMessagesByJobId(thread.conversation_id)
       if (resp) {
         setMessages(resp)
         setIsOpen(true)
+        setShowJobInfo(false)
+        setMessage({
+          body: textarea,
+          job_id: thread.job.id.toString(),
+          conversation_id: thread.conversation_id
+        });
       }
     } catch (error: unknown) {
       await errorLog({ error_message: `getMessagesByJobId Inbox.tsx:${error instanceof Error ? error.message : 'Unknown error'}`, user: user ? user.id.toString() : '' })
     }
-
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    if (!jobDetails || !messages) return
     const newValue = e.target.value;
     setTextArea(newValue);
     setMessage({
-      conversation_id: message && message.conversation_id || '',
       body: newValue,
-      // job_id: 
+      job_id: jobDetails.id.toString() || '',
+      conversation_id: messages.conversation_id
     });
   }
 
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!message || !textarea || !textarea.trim()) return;
+    if (!message || !textarea || !textarea.trim() || !message.conversation_id) return;
     try {
       const resp = await postMessage(message)
       if (resp) {
-        const resp = await getMessagesByJobId(message.conversation_id)
-        setMessages(resp)
+        const updatedFeed = await getMessagesByJobId(message.conversation_id)
+        setMessages(updatedFeed)
         setTextArea('')
       }
-    } catch (error) {
-      await errorLog({ error_message: `getMessagesByJobId: ${error.message}`, user: user.id })
+    } catch (error: unknown) {
+      await errorLog({
+        error_message: `handleSubmit Inbox.tsx: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        user: user ? user.id.toString() : ''
+      });
     }
   }
 
-  const formatShortDate = (isoString) => {
+  const formatShortDate = (isoString: string) => {
     if (!isoString) return "";
     return new Date(isoString).toLocaleString('en-US', {
       month: 'short',
@@ -111,70 +121,133 @@ export default function Inbox({ user, setUser, userLocation }: InboxProps) {
     });
   };
 
+  if (!user) return null;
+
   return (
-    <Layout location={userLocation} user={user} setUser={setUser}>
+    <Layout
+      userLocation={userLocation}
+      user={user}
+      setUser={setUser}
+      setTrigger={setTrigger || (() => { })}
+      setRender={setLocalRender}
+    >
       <div className="inbox-parent-div">
         <div className="inbox-main-div">
-          <div className="inbox-username-div">
-            {
-              inbox.map((message) => (
-                <div className="message-list-div" key={message.id} onClick={() => handleClick(message)}>
-                  {message.chatting_with && message.chatting_with.profile_picture ? <img src={`${process.env.REACT_APP_WS_PREFIX}/${message.chatting_with.profile_picture}`} alt="profile-pic" className="profile-pic-nav" />
-                    :
-                    <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" alt="" className="inbox-user-pic" />
-                  }
-                  <p className="inbox-username">Conversation started with {message.chatting_with && message.chatting_with.email}</p><p className="p-moment">{moment(message.messages[0].created_at).format('LL')}</p>
 
+          {/* LEFT SIDEBAR: Threads list */}
+          <div className={`inbox-username-div ${isOpen ? 'mobile-hidden' : 'mobile-visible'}`}>
+            <h3 className="inbox-heading">Messages</h3>
+            {inbox.length === 0 ? (
+              <p className="no-messages-p">No conversations started yet.</p>
+            ) : (
+              inbox.map((item) => (
+                <div
+                  className={`message-list-div ${messages?.conversation_id === item.conversation_id ? 'active-thread' : ''}`}
+                  key={item.conversation_id}
+                  onClick={() => handleClick(item)}
+                >
+                  <div className="avatar-wrapper">
+                    {item.chatting_with && item.chatting_with.profile_picture ? (
+                      <img src={`${process.env.REACT_APP_WS_PREFIX}/${item.chatting_with.profile_picture}`} alt="profile-pic" className="inbox-user-pic" />
+                    ) : (
+                      <div className="inbox-user-pic-fallback"><i className="fa fa-user"></i></div>
+                    )}
+                  </div>
+                  <div className="thread-details">
+                    <p className="inbox-username">{item.chatting_with?.email?.split('@')[0] || "User"}</p>
+                    <p className="job-preview-text">Job: {item.job?.title}</p>
+                    <p className="p-moment">{item.messages[0] && moment(item.messages[0].created_at).format('MMM D')}</p>
+                  </div>
                 </div>
               ))
-            }
+            )}
           </div>
-          <div className="inbox-message-div">
-            {isOpen && <form action="POST" onSubmit={handleSubmit}>
-              <div className="textarea-div">
 
-                <textarea rows="3" cols="25" placeholder="Type your message..." className="text-area" value={textarea} onChange={(event) => handleChange(event)}></textarea>
-                <button className="inbox-btn">Submit</button>
-
-              </div>
-            </form>}
-            <div lassName="messages-feed-div">
-              {
-                messages.messages && messages.messages.map((msg) => (
-                  <div key={messages.messages.id} className={`job-message ${msg.sender.id === Number(user.id) ? 'sent' : 'received'}`}>
-                    <p className="p-message">{msg.body}</p>
-                    <p>{formatShortDate(msg.created_at)}</p>
+          {/* MAIN PANEL: Active Chat Logs */}
+          <div className={`inbox-message-div ${isOpen ? 'mobile-visible' : 'mobile-hidden'} ${showJobInfo ? 'show-info-overlay' : ''}`}>
+            {isOpen ? (
+              <>
+                <div className="chat-header-mobile">
+                  <button className="chat-back-btn" onClick={() => setIsOpen(false)}>
+                    <i className="fa fa-chevron-left"></i> Back
+                  </button>
+                  <div className="chat-header-title">
+                    <h4>{messages?.chatting_with?.email?.split('@')[0]}</h4>
+                    <p>{jobDetails?.title}</p>
                   </div>
+                  <button className="chat-info-btn" onClick={() => setShowJobInfo(!showJobInfo)}>
+                    <i className={showJobInfo ? "fa fa-comments" : "fa fa-info-circle"}></i>
+                  </button>
+                </div>
 
-                ))
-              }
-            </div>
-          </div>
-          <div className="inbox-job-div">
-            {
-              Object.keys(jobDetails || {}).length === 0 ? "" :
-                <div className="inbox-job">
-                  <div>
-                    <p className="job-title-p">{jobDetails && jobDetails.title}</p>
-                    <div className="user-info">
-                      <div>
-                        {user && user.profile_picture ? <img src={`${process.env.REACT_APP_WS_PREFIX}/${user.profile_picture}`} alt="user-pic" className="user-pic" /> :
-                          <img src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" alt="user-pic" className="profile-pic" />}
-                      </div>
-                      <div>
-                        <p>{jobDetails.email}</p>
+                <div className="messages-feed-div">
+                  {messages && messages.messages && messages.messages.map((msg) => (
+                    <div key={msg.id} className={`job-message ${msg.sender.id === Number(user.id) ? 'sent' : 'received'}`}>
+                      <div className="message-bubble">
+                        <p className="p-message">{msg.body}</p>
+                        <span className="message-timestamp">{formatShortDate(msg.created_at)}</span>
                       </div>
                     </div>
-                    <p>pay: ${jobDetails.pay}</p>
-                    <p>{`${jobDetails.city}, ${jobDetails.state}`}</p>
+                  ))}
+                </div>
+
+                <form className="chat-form-console" onSubmit={handleSubmit}>
+                  <div className="textarea-div">
+                    <textarea
+                      rows={1}
+                      placeholder="Type your message..."
+                      className="text-area"
+                      style={{ fontSize: "16px" }}
+                      value={textarea}
+                      onChange={(event) => handleChange(event)}
+                    />
+                    <button className="inbox-btn" disabled={!textarea.trim()}>
+                      <i className="fa fa-paper-plane"></i>
+                    </button>
                   </div>
-                  <hr />
+                </form>
+              </>
+            ) : (
+              <div className="no-chat-selected">
+                <i className="fa fa-comments-o"></i>
+                <p>Select a message thread to view details</p>
+              </div>
+            )}
+          </div>
+
+          {/* RIGHT SIDEBAR: Gig Post Details Panel */}
+          <div className={`inbox-job-div ${showJobInfo ? 'mobile-visible-overlay' : 'mobile-hidden'} ${isOpen ? '' : 'desktop-hidden'}`}>
+            {jobDetails && Object.keys(jobDetails).length > 0 ? (
+              <div className="inbox-job">
+                <div className="inbox-job-header">
+                  <h3 className="job-title-p">{jobDetails.title}</h3>
+                  <div className="job-meta-pill">Pay: ${jobDetails.pay}</div>
+                </div>
+
+                <div className="user-info">
+                  {user.profile_picture ? (
+                    <img src={`${process.env.REACT_APP_WS_PREFIX}/${user.profile_picture}`} alt="user-pic" className="user-pic" />
+                  ) : (
+                    <div className="user-pic-fallback"><i className="fa fa-user"></i></div>
+                  )}
                   <div>
-                    <p>{jobDetails.description}</p>
+                    <p className="user-email-text">{user.email}</p>
+                    <p className="user-location-text"><i className="fa fa-map-marker"></i> {`${jobDetails.city}, ${jobDetails.state}`}</p>
                   </div>
                 </div>
-            }
+                <hr className="details-hr" />
+                <div className="description-div">
+                  <h5>Description</h5>
+                  <p>{jobDetails.description}</p>
+                </div>
+              </div>
+            ) : (
+              <div className="no-details-selected">
+                <p>No job overview details active</p>
+              </div>
+            )}
           </div>
+
         </div>
       </div>
     </Layout>

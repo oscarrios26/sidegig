@@ -18,6 +18,7 @@ export default function Job({ userLocation, user, setUser, setTrigger }: JobProp
   const { id } = useParams<{ id: string }>();
   const [job, setJob] = useState<Job>({} as Job)
   const [loading, setLoading] = useState<boolean>(true);
+  const [isMessageFormOpen, setIsMessageFormOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchJobs = async () => {
@@ -40,7 +41,7 @@ export default function Job({ userLocation, user, setUser, setTrigger }: JobProp
   }, [])
 
   return (
-    <Layout location={userLocation} user={user} setUser={setUser} setTrigger={setTrigger}>
+    <Layout userLocation={userLocation} user={user} setUser={setUser} setTrigger={setTrigger}>
       {!loading &&
         <div className="job-parent-div">
           <div>
@@ -73,7 +74,7 @@ export default function Job({ userLocation, user, setUser, setTrigger }: JobProp
           </div>
           <div className="btn-div">
             {user && job.user.id !== user.id &&
-              <MessageModal user={user} />
+              <MessageModal user={user} btnStyle={{ padding: '3px 30px' }} jobId={job.id.toString()} />
             }
           </div>
         </div>

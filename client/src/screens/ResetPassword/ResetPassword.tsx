@@ -77,7 +77,7 @@ export default function ResetPassword({ userLocation }: LocationProps) {
 
 
   return (
-    <Layout location={userLocation}>
+    <Layout userLocation={userLocation}>
       {
         verified ?
           <div className="reset-pass-div">
