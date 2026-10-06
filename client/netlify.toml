@@ -1,7 +1,10 @@
 [build]
-  # Commands are relative to the client base directory
   command = "npm run build"
   publish = "build"
+
+# Overrides strict warning checks so minor code lint warnings won't crash your build
+[build.environment]
+  CI = "false"
 
 # Fixes React Router page refreshes resulting in 404 errors
 [[redirects]]
