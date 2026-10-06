@@ -187,6 +187,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:8000",
     "http://192.168.1.90:3000",
+    "https://sidegig-app.netlify.app"
 ]
 
 CORS_ALLOW_METHODS = (
