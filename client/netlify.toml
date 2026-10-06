@@ -1,0 +1,10 @@
+[build]
+  # Commands are relative to the client base directory
+  command = "npm run build"
+  publish = "build"
+
+# Fixes React Router page refreshes resulting in 404 errors
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
