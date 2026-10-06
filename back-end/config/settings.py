@@ -22,10 +22,10 @@ EMAIL_USE_SSL = False
 
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-d(t#h^(a&+8)at&f^_=aqzpoveajl9t5vvmo1(1t=myf4+wi$e'
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-fallback-local-key-change-me')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'False').lower() in ('true', '1', 't')
 AUTH_USER_MODEL = 'sidegig.User'
 
 ALLOWED_HOSTS = ['192.168.1.90', 'localhost', '127.0.0.1', '://herokuapp.com', 'sidegig-f084f765969c.herokuapp.com',]
@@ -46,9 +46,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
-    'whitenoise.middleware.WhiteNoiseMiddleware',
-    "django.middleware.common.CommonMiddleware",
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
