@@ -18,7 +18,6 @@ export default function Job({ userLocation, user, setUser, setTrigger }: JobProp
   const { id } = useParams<{ id: string }>();
   const [job, setJob] = useState<Job>({} as Job)
   const [loading, setLoading] = useState<boolean>(true);
-  const [isMessageFormOpen, setIsMessageFormOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchJobs = async () => {

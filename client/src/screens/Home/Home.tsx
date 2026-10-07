@@ -20,9 +20,7 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
   const [jobs, setJobs] = useState<Job[]>([]);
   const [jobDescription, setJobDescription] = useState<Job>({} as Job)
   const [logInModal, setLogInModal] = useState<boolean>(false)
-  const [savedMessage, setSavedMessage] = useState<string>('')
   const [isDisabled, setIsDisabled] = useState<CSSProperties>({})
-  const [render, setRender] = useState<boolean>(false)
   const [isMobileModalOpen, setIsMobileModalOpen] = useState<boolean>(false);
   const [isMessageModalOpen, setIsMessageModalOpen] = useState<boolean>(false);
 
@@ -44,11 +42,10 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
       }
     }
     fetchJobs()
-  }, [render, trigger])
+  }, [trigger])
 
   const handleClick = (job: Job) => {
     setJobDescription(job)
-    setSavedMessage('')
     setIsDisabled({})
     setIsMobileModalOpen(true)
   }
@@ -63,14 +60,12 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
             job_id: job.id.toString()
           });
           if (saved) {
-            setSavedMessage('Job saved successfully.')
-            setIsDisabled({ backgroundColor: '#cccccc', cursor: 'not-allowed', opacity: '0.7', color: '#666666', border: 'none' })
-            setRender(!render)
+            setTrigger(!trigger);
           }
         }
       } else {
         setIsMobileModalOpen(false);
-        setLogInModal(!logInModal)
+        setLogInModal(!logInModal);
       }
     } catch (error) {
       await errorLog({
@@ -78,11 +73,11 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
         user: user ? user.id.toString() : ''
       });
     }
-  }
+  };
 
   if (!jobs || jobs.length === 0) {
     return (
-      <Layout userLocation={userLocation} user={user} setUser={setUser} setTrigger={setTrigger} logInModal={logInModal} setLogInModal={setLogInModal} setRender={setRender}>
+      <Layout userLocation={userLocation} user={user} setUser={setUser} setTrigger={setTrigger} logInModal={logInModal} setLogInModal={setLogInModal} >
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh', fontSize: '1.2rem', color: '#666' }}>
           <div className="loader"></div>
         </div>
@@ -156,7 +151,6 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
                 Save <i className="fa fa-bookmark-o"></i>
               </button>
             )}
-            <p className="saved-job-message">{savedMessage}</p>
           </div>
         )}
       </div>
@@ -166,7 +160,7 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
   const directActiveJob = (jobDescription && jobDescription.user) ? jobDescription : jobs[0];
 
   return (
-    <Layout userLocation={userLocation} user={user} setUser={setUser} setTrigger={setTrigger} logInModal={logInModal} setLogInModal={setLogInModal} setRender={setRender} setIsMobileModalOpen={setIsMobileModalOpen} isMobileModalOpen={isMobileModalOpen}>
+    <Layout userLocation={userLocation} user={user} setUser={setUser} setTrigger={setTrigger} logInModal={logInModal} setLogInModal={setLogInModal} setIsMobileModalOpen={setIsMobileModalOpen} isMobileModalOpen={isMobileModalOpen}>
       <div className="home-flex-container">
 
         <div className="job-title">

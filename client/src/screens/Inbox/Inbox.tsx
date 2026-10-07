@@ -45,6 +45,7 @@ export default function Inbox({ user, setUser, userLocation }: InboxProps) {
   const [textarea, setTextArea] = useState<string>('')
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const [showJobInfo, setShowJobInfo] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
     const fetchMessages = async () => {
@@ -55,6 +56,8 @@ export default function Inbox({ user, setUser, userLocation }: InboxProps) {
         }
       } catch (error: unknown) {
         await errorLog({ error_message: `getMyMessages Inbox.tsx:${error instanceof Error ? error.message : 'Unknown error'}`, user: user ? user.id.toString() : '' })
+      } finally {
+        setLoading(false);
       }
     }
     fetchMessages()
@@ -131,7 +134,9 @@ export default function Inbox({ user, setUser, userLocation }: InboxProps) {
         <div className="inbox-main-div">
           <div className={`inbox-username-div ${isOpen ? 'mobile-hidden' : 'mobile-visible'}`}>
             <h3 className="inbox-heading">Messages</h3>
-            {inbox.length === 0 ? (
+            {loading ? <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '20vh' }}>
+              <div className="loader"></div>
+            </div> : inbox.length === 0 ? (
               <p className="no-messages-p">No conversations started yet.</p>
             ) : (
               inbox.map((item) => (

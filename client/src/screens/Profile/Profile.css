@@ -255,7 +255,9 @@
     padding: 0 16px;
     margin-top: 0px;
     gap: 24px;
+    justify-content: start;
     align-items: center;
+    margin-top: 150px;
   }
 
   .user-picture {
