@@ -157,6 +157,7 @@ function App() {
                 userLocation={userLocation}
                 user={user}
                 setUser={setUser}
+                setTrigger={setTrigger}
               />
             }
           />

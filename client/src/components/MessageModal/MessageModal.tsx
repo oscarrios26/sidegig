@@ -121,9 +121,8 @@ export default function MessageModal({
               <textarea rows={7} cols={40} placeholder="Your Message (I'm interested in this job)" className="msg-text" value={message.body} name="body" onChange={handleChange} />
             </div>
             <button
-              className="message-btn"
+              className="msg-btn"
               disabled={isTextareaEmpty || loading}
-              style={isTextareaEmpty ? { backgroundColor: '#cbd5e1', cursor: 'not-allowed', color: '#94a3b8', border: '1px solid #cbd5e1' } : {}}
             >
               {loading ? <TailSpin
                 height="23px"

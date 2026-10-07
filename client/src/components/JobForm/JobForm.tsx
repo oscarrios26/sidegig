@@ -9,7 +9,7 @@ Modal.setAppElement("#root");
 
 interface JobFormProps {
   user: User | null;
-  setRender: React.Dispatch<React.SetStateAction<boolean>>;
+  setRender?: React.Dispatch<React.SetStateAction<boolean>>;
   setIsMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 

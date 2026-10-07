@@ -65,7 +65,7 @@ export default function Nav({ user, setTrigger, userLocation, setUser, logInModa
       <Link to={user ? `/${user.id}/inbox` : '/'} onClick={() => setIsMenuOpen(false)}>
         <button className="nav-btn">Inbox <i className="fa fa-envelope"></i></button>
       </Link>
-      {user && setRender && (
+      {user && (
         <JobForm user={user} setRender={setRender} setIsMenuOpen={setIsMenuOpen} />
       )}
 

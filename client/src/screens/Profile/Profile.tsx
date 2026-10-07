@@ -30,8 +30,8 @@ export default function Profile({ userLocation, user, setUser, setTrigger }: Pro
   const [spin, setSpin] = useState<boolean>(false);
   const [disable, setDisable] = useState<boolean>(true);
   const [disabledStyle, setDisabledStyle] = useState<React.CSSProperties>({ opacity: '0.5' });
-
   const [render, setRender] = useState<boolean>(false);
+  const [retrieving, setRetrieving] = useState<boolean>(false);
 
   const s3 = new AWS.S3({
     accessKeyId: process.env.REACT_APP_ACCESS_KEY_ID || '',
@@ -55,6 +55,8 @@ export default function Profile({ userLocation, user, setUser, setTrigger }: Pro
           error_message: `getUserJob profile.tsx: ${error instanceof Error ? error.message : 'Unknown error'}`,
           user: user ? user.id.toString() : ''
         });
+      } finally {
+        setRetrieving(false);
       }
     }
     fetchJobs()
@@ -115,7 +117,6 @@ export default function Profile({ userLocation, user, setUser, setTrigger }: Pro
           setFileName("")
           setDisable(true)
           setDisabledStyle({ opacity: '.5' })
-          setLoading(false);
           setTrigger(prev => !prev)
         }
       }
@@ -124,6 +125,8 @@ export default function Profile({ userLocation, user, setUser, setTrigger }: Pro
         error_message: `handleSubmit profile.tsx: ${error instanceof Error ? error.message : 'Unknown error'}`,
         user: user ? user.id.toString() : ''
       });
+    } finally {
+      setLoading(false);
     }
 
   }
@@ -133,7 +136,7 @@ export default function Profile({ userLocation, user, setUser, setTrigger }: Pro
       setSpin(true);
       const resp = await deleteJob(id)
       if (resp) {
-        setRender(!render)
+        setRender(!render);
       }
     } catch (error) {
       await errorLog({
@@ -147,7 +150,7 @@ export default function Profile({ userLocation, user, setUser, setTrigger }: Pro
 
 
   return (
-    <Layout userLocation={userLocation} user={user} setUser={setUser} setTrigger={setTrigger} setRender={setRender}>
+    <Layout userLocation={userLocation} user={user} setUser={setUser} setTrigger={setTrigger} >
       <div className="profile-parent">
         <div className="user-picture">
           <div className="image-div">
@@ -170,9 +173,11 @@ export default function Profile({ userLocation, user, setUser, setTrigger }: Pro
           </div>
         </div>
         <div className="user-jobs">
-          {jobs.map((job) => (
+          {retrieving ? <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '20vh' }}>
+            <div className="loader"></div>
+          </div> : !jobs.length ? <p className="p-no-jobs">No jobs posted yet.</p> : jobs.map((job) => (
             <div className="card" key={job.id}>
-              <div>
+              <div className="user-info-profile">
                 {
                   user && user.profile_picture ? <img src={`${process.env.REACT_APP_WS_PREFIX}/${user.profile_picture}`} alt="user-pic" className="user-pic" />
                     :

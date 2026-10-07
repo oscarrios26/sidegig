@@ -240,6 +240,14 @@ class Jobs(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
 
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        self.perform_destroy(instance)
+        return Response(
+            {"message": "Job deleted successfully", "code": 200}, 
+            status=status.HTTP_200_OK
+    )
+
     @action(detail=False, methods=['get'], url_path='user-jobs')
     def get_user_posted_jobs(self, request):
         user_id = request.query_params.get('user_id')
