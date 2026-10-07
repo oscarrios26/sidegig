@@ -172,7 +172,7 @@ export default function Profile({ userLocation, user, setUser, setTrigger }: Pro
         <div className="user-jobs">
           {jobs.map((job) => (
             <div className="card" key={job.id}>
-              <div>
+              <div className="user-info-profile">
                 {
                   user && user.profile_picture ? <img src={`${process.env.REACT_APP_WS_PREFIX}/${user.profile_picture}`} alt="user-pic" className="user-pic" />
                     :
