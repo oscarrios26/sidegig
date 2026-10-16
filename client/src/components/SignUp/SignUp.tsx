@@ -4,14 +4,10 @@ import { signUp, errorLog } from "../../services/users";
 import { TailSpin } from "react-loader-spinner";
 import axios from 'axios';
 import Modal from "react-modal";
+import { useDispatch } from "react-redux";
+import { toggleLogInModal } from "../../app/uiSlice";
 
 Modal.setAppElement("#root");
-
-interface SignUpProps {
-  setTrigger: React.Dispatch<React.SetStateAction<boolean>>;
-  setOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  open: boolean;
-}
 
 export interface SignUpValues {
   first_name: string,
@@ -31,7 +27,8 @@ const initialFormValues = {
   errorMsg: "",
 };
 
-export default function SignUp({ setOpen, open, setTrigger }: SignUpProps) {
+export default function SignUp() {
+  const dispatch = useDispatch();
   const [modal, setModal] = useState<boolean>(false)
   const [loading, setLoading] = useState<boolean>(false);
   const [passwordEye, setPasswordEye] = useState<boolean>(false)
@@ -49,9 +46,6 @@ export default function SignUp({ setOpen, open, setTrigger }: SignUpProps) {
     try {
       setLoading(true);
       const resp = await signUp(credentials);
-      if (resp) {
-        setTrigger(prev => !prev)
-      }
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
         const serverMessage = error.response?.data?.message;
@@ -86,7 +80,7 @@ export default function SignUp({ setOpen, open, setTrigger }: SignUpProps) {
 
   const handleClick = () => {
     setModal(!modal)
-    setOpen((prev) => !prev)
+    dispatch(toggleLogInModal(true))
   }
 
   function showPassword() {

@@ -3,15 +3,9 @@ import { useState } from "react";
 import { postJob } from '../../services/jobs';
 import { errorLog } from '../../services/users'
 import { TailSpin } from "react-loader-spinner";
-import type { User } from "../../App"
 import Modal from "react-modal";
+import { useGetCurrentUserQuery } from '../../services/userApi';
 Modal.setAppElement("#root");
-
-interface JobFormProps {
-  user: User | null;
-  setRender?: React.Dispatch<React.SetStateAction<boolean>>;
-  setIsMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
-}
 
 export interface JobFormValues {
   title: string;
@@ -31,7 +25,8 @@ const initialFormValues = {
   zip_code: "",
 };
 
-export default function JobForm({ user, setRender, setIsMenuOpen }: JobFormProps) {
+export default function JobForm() {
+  const { data: user, refetch: refetchUser } = useGetCurrentUserQuery();
   const [modal, setModal] = useState<boolean>(false)
   const [loading, setLoading] = useState<boolean>(false);
   const [message, setMessage] = useState<string>("");
@@ -53,7 +48,6 @@ export default function JobForm({ user, setRender, setIsMenuOpen }: JobFormProps
       if (resp) {
         setJobPost(initialFormValues)
         setModal(!modal)
-        setRender?.((prev) => !prev)
       }
     } catch (error: unknown) {
       setMyStyle({ color: "red" })
@@ -75,7 +69,6 @@ export default function JobForm({ user, setRender, setIsMenuOpen }: JobFormProps
 
   const handleClick = () => {
     setModal(!modal)
-    setIsMenuOpen(false)
   }
 
   return (

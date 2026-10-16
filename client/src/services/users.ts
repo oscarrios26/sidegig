@@ -38,7 +38,7 @@ interface Picture {
 
 interface ErrorLog {
   error_message: string,
-  user: string
+  user?: string
 }
 
 export const signUp = async (credentials: SignUp) => {

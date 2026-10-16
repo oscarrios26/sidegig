@@ -2,15 +2,9 @@ import Layout from "../../components/Layout/Layout"
 import { useState, useEffect } from "react";
 import { getMyMessages, postMessage, getMessagesByJobId } from "../../services/jobs"
 import { errorLog } from "../../services/users";
-import type { User, Location, JobUser, Job } from "../../App"
+import { type JobUser, type Job, useGetCurrentUserQuery } from "../../services/userApi"
 import moment from "moment";
 import "./Inbox.css"
-
-interface InboxProps {
-  user: User | null;
-  setUser: React.Dispatch<React.SetStateAction<User | null>>;
-  userLocation: Location | null;
-}
 
 export type TrimmedUser = Omit<Job, "created_at" | "zip_code">;
 
@@ -37,7 +31,8 @@ export interface ConversationThread {
   messages: Messages[];
 }
 
-export default function Inbox({ user, setUser, userLocation }: InboxProps) {
+export default function Inbox() {
+  const { data: user, refetch: refetchUser } = useGetCurrentUserQuery();
   const [inbox, setInbox] = useState<ConversationThread[]>([])
   const [messages, setMessages] = useState<ConversationThread | null>(null)
   const [jobDetails, setJobDetails] = useState<TrimmedUser | null>(null)
@@ -125,11 +120,7 @@ export default function Inbox({ user, setUser, userLocation }: InboxProps) {
   if (!user) return null;
 
   return (
-    <Layout
-      userLocation={userLocation}
-      user={user}
-      setUser={setUser}
-    >
+    <Layout>
       <div className="inbox-parent-div">
         <div className="inbox-main-div">
           <div className={`inbox-username-div ${isOpen ? 'mobile-hidden' : 'mobile-visible'}`}>

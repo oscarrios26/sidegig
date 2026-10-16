@@ -3,18 +3,13 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getJob } from "../../services/jobs";
 import { errorLog } from "../../services/users";
-import type { User, Location, Job } from "../../App";
+import type { Job } from "../../services/userApi";
 import Layout from "../../components/Layout/Layout";
 import MessageModal from "../../components/MessageModal/MessageModal";
+import { useGetCurrentUserQuery } from "../../services/userApi";
 
-interface JobProps {
-  userLocation: Location | null;
-  user: User | null;
-  setUser: React.Dispatch<React.SetStateAction<User | null>>;
-  setTrigger: React.Dispatch<React.SetStateAction<boolean>>;
-}
-
-export default function Job({ userLocation, user, setUser, setTrigger }: JobProps) {
+export default function Job() {
+  const { data: user, refetch: refetchUser } = useGetCurrentUserQuery();
   const { id } = useParams<{ id: string }>();
   const [job, setJob] = useState<Job>({} as Job)
   const [loading, setLoading] = useState<boolean>(true);
@@ -40,7 +35,7 @@ export default function Job({ userLocation, user, setUser, setTrigger }: JobProp
   }, [])
 
   return (
-    <Layout userLocation={userLocation} user={user} setUser={setUser} setTrigger={setTrigger}>
+    <Layout >
       {!loading &&
         <div className="job-parent-div">
           <div>
@@ -73,7 +68,7 @@ export default function Job({ userLocation, user, setUser, setTrigger }: JobProp
           </div>
           <div className="btn-div">
             {user && job.user.id !== user.id &&
-              <MessageModal user={user} btnStyle={{ padding: '3px 30px' }} jobId={job.id.toString()} />
+              <MessageModal btnStyle={{ padding: '3px 30px' }} jobId={job.id.toString()} />
             }
           </div>
         </div>

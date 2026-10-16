@@ -4,24 +4,18 @@ import { createPicture, errorLog } from "../../services/users";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { TailSpin } from "react-loader-spinner";
-import type { User, Location, Job } from "../../App"
+import { type Job, useGetCurrentUserQuery } from "../../services/userApi";
 import Layout from "../../components/Layout/Layout"
 import AddAPhotoIcon from '@mui/icons-material/AddAPhoto';
 import moment from "moment";
 import randomstring from "randomstring"
 import AWS from 'aws-sdk'
 
-interface ProfileProps {
-  userLocation: Location | null;
-  user: User | null;
-  setUser: React.Dispatch<React.SetStateAction<User | null>>;
-  setTrigger: React.Dispatch<React.SetStateAction<boolean>>;
-}
 
-
-export default function Profile({ userLocation, user, setUser, setTrigger }: ProfileProps) {
+export default function Profile() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { data: user, refetch: refetchUser } = useGetCurrentUserQuery();
 
   const [jobs, setJobs] = useState<Job[]>([]);
   const [profilePic, setProfilePic] = useState<File | null>(null);
@@ -117,7 +111,6 @@ export default function Profile({ userLocation, user, setUser, setTrigger }: Pro
           setFileName("")
           setDisable(true)
           setDisabledStyle({ opacity: '.5' })
-          setTrigger(prev => !prev)
         }
       }
     } catch (error: unknown) {
@@ -150,7 +143,7 @@ export default function Profile({ userLocation, user, setUser, setTrigger }: Pro
 
 
   return (
-    <Layout userLocation={userLocation} user={user} setUser={setUser} setTrigger={setTrigger} >
+    <Layout >
       <div className="profile-parent">
         <div className="user-picture">
           <div className="image-div">

@@ -6,15 +6,11 @@ import { TailSpin } from "react-loader-spinner";
 import Modal from "react-modal";
 import SignUp from "../SignUp/SignUp";
 import ResetPasswordModal from "../ResetPassword/ResetPasswordModal";
+import type { RootState } from "../../app/store";
+import { useDispatch, useSelector } from "react-redux";
+import { toggleLogInModal, toggleResetPasswordModal } from "../../app/uiSlice";
 
 Modal.setAppElement("#root");
-
-interface LogInProps {
-  setTrigger: React.Dispatch<React.SetStateAction<boolean>>;
-  logInModal?: boolean;
-  setLogInModal: React.Dispatch<React.SetStateAction<boolean>>;
-  setIsMobileModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-}
 
 export interface JobFormValues {
   password: string,
@@ -30,18 +26,20 @@ const initialFormValues = {
   errorMsg: "",
 };
 
-export default function LogIn({ setTrigger, logInModal, setLogInModal, setIsMobileModalOpen }: LogInProps) {
+export default function LogIn() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const logInModalOpen = useSelector((state: RootState) => state.ui.logInModalOpen);
+  const setIsMobileModalOpen = useSelector((state: RootState) => state.ui.isMobileModalOpen);
 
   const [open, setOpen] = useState<boolean>(false)
-  const [resetModal, setResetModal] = useState<boolean>(false)
   const [loading, setLoading] = useState<boolean>(false);
   const [passwordEye, setPasswordEye] = useState<boolean>(false)
   const [credentials, setCredentials] = useState<JobFormValues>(initialFormValues);
 
   useEffect(() => {
-    logInModal && setOpen(logInModal)
-  }, [logInModal])
+    logInModalOpen && setOpen(logInModalOpen)
+  }, [logInModalOpen])
 
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -63,7 +61,6 @@ export default function LogIn({ setTrigger, logInModal, setLogInModal, setIsMobi
       if (resp) {
         setOpen(false)
         navigate("/");
-        setTrigger((prev) => !prev)
       }
     } catch (error: unknown) {
       setCredentials({
@@ -89,13 +86,13 @@ export default function LogIn({ setTrigger, logInModal, setLogInModal, setIsMobi
       isError: false,
       errorMsg: "",
     })
-    if (logInModal) {
-      setLogInModal((prev) => !prev)
+    if (logInModalOpen) {
+      dispatch(toggleLogInModal(false))
     }
   }
 
   const handleOpenModal = () => {
-    setResetModal(!resetModal)
+    dispatch(toggleResetPasswordModal(true))
     setOpen(!open)
   }
 
@@ -113,7 +110,7 @@ export default function LogIn({ setTrigger, logInModal, setLogInModal, setIsMobi
 
   const handleCloseModal = () => {
     if (setIsMobileModalOpen) {
-      setIsMobileModalOpen(false)
+      dispatch(toggleLogInModal(true))
     }
     setOpen(!open)
   }
@@ -167,14 +164,14 @@ export default function LogIn({ setTrigger, logInModal, setLogInModal, setIsMobi
               </button>
             </form>
             <div className="sign-up-div">
-              Don't have an account? <SignUp setOpen={setOpen} open={open} setTrigger={setTrigger} />
+              Don't have an account? <SignUp />
             </div>
             <p className="p-password" onClick={handleOpenModal}>Forgot your password?</p>
           </div>
         </Modal>
       </div>
       <div>
-        <ResetPasswordModal resetModal={resetModal} setResetModal={setResetModal} />
+        <ResetPasswordModal />
       </div>
     </>
   )

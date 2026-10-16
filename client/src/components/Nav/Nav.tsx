@@ -1,35 +1,29 @@
 import "./Nav.css";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { signOut, errorLog } from "../../services/users";
-import type { User, Location } from "../../App";
+import { useGetCurrentUserQuery, userApi } from "../../services/userApi";
+import { useDispatch, useSelector } from "react-redux";
+import { type RootState } from "../../app/store";
 import JobForm from "../JobForm/JobForm";
 import LogIn from "../LogIn/LogIn";
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import { useState } from "react";
-import React from "react";
 
-export interface NavProps {
-  userLocation: Location | null;
-  user?: User | null;
-  setUser?: React.Dispatch<React.SetStateAction<User | null>>;
-  setTrigger?: React.Dispatch<React.SetStateAction<boolean>>;
-  setRender?: React.Dispatch<React.SetStateAction<boolean>>;
-  logInModal?: boolean;
-  setLogInModal?: React.Dispatch<React.SetStateAction<boolean>>;
-  setIsMobileModalOpen?: React.Dispatch<React.SetStateAction<boolean>>;
-  isMobileModalOpen?: boolean;
-}
-
-export default function Nav({ user, setTrigger, userLocation, setUser, logInModal, setLogInModal, setRender, setIsMobileModalOpen }: NavProps) {
+export default function Nav() {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { data: user } = useGetCurrentUserQuery();
+
+  const userLocation = useSelector((state: RootState) => state.ui.userLocation);
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+
 
   const handleClick = () => {
     const signOutUser = async () => {
       try {
         const resp = await signOut();
         if (resp) {
-          setUser?.(null);
+          dispatch(userApi.util.invalidateTags(['User']));
           setIsMenuOpen(false);
           navigate("/");
         }
@@ -51,7 +45,6 @@ export default function Nav({ user, setTrigger, userLocation, setUser, logInModa
 
   const handleHome = () => {
     setIsMenuOpen(false);
-    setTrigger?.(prev => !prev);
   };
 
   const authenticatedOptions = (
@@ -66,7 +59,7 @@ export default function Nav({ user, setTrigger, userLocation, setUser, logInModa
         <button className="nav-btn">Inbox <i className="fa fa-envelope"></i></button>
       </Link>
       {user && (
-        <JobForm user={user} setRender={setRender} setIsMenuOpen={setIsMenuOpen} />
+        <JobForm />
       )}
 
       {user && user.profile_picture ? (
@@ -92,7 +85,7 @@ export default function Nav({ user, setTrigger, userLocation, setUser, logInModa
           sidegig
         </NavLink>
         <div className="location">
-          {userLocation && userLocation.city && (
+          {userLocation && (
             <p className="location-p">{`${userLocation.city}, ${userLocation.state}`}</p>
           )}
         </div>
@@ -113,13 +106,8 @@ export default function Nav({ user, setTrigger, userLocation, setUser, logInModa
         {user ? (
           authenticatedOptions
         ) : (
-          setTrigger && setLogInModal && setIsMobileModalOpen && (
-            <LogIn
-              logInModal={logInModal}
-              setTrigger={setTrigger}
-              setLogInModal={setLogInModal}
-              setIsMobileModalOpen={setIsMobileModalOpen}
-            />
+          (
+            <LogIn />
           )
         )}
       </div>

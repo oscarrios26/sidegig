@@ -3,21 +3,21 @@ import { useState } from "react";
 import { resetPasswordVerification, errorLog } from "../../services/users"
 import { TailSpin } from "react-loader-spinner";
 import Modal from "react-modal";
+import { useDispatch, useSelector } from 'react-redux';
+import { toggleResetPasswordModal } from '../../app/uiSlice';
+import type { RootState } from '../../app/store';
 
 Modal.setAppElement("#root");
 
-interface ResetPasswordModalProps {
-  setResetModal: React.Dispatch<React.SetStateAction<boolean>>;
-  resetModal: boolean;
-}
-
-export default function ResetPasswordModal({ resetModal, setResetModal }: ResetPasswordModalProps) {
+export default function ResetPasswordModal() {
+  const dispatch = useDispatch();
+  const resetModal = useSelector((state: RootState) => state.ui.isResetPasswordModalOpen);
   const [loading, setLoading] = useState<boolean>(false);
   const [email, setEmail] = useState<string>('')
   const [modalMsg, setModalMsg] = useState<boolean>(false)
 
   const handleExitModal = () => {
-    setResetModal(!resetModal)
+    dispatch(toggleResetPasswordModal(false))
     setEmail('')
   }
 
@@ -27,7 +27,7 @@ export default function ResetPasswordModal({ resetModal, setResetModal }: ResetP
       setLoading(true)
       const resp = await resetPasswordVerification({ email: email });
       if (resp) {
-        setResetModal(!resetModal)
+        dispatch(toggleResetPasswordModal(false))
         setModalMsg(!modalMsg)
       }
     } catch (error: unknown) {

@@ -1,28 +1,29 @@
 import "./Home.css"
 import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import type { RootState } from "../../app/store";
+import { toggleMobileModal, toggleLogInModal } from "../../app/uiSlice";
 import { createSavedJob, verifyUser, errorLog } from "../../services/users";
 import { getJobs } from "../../services/jobs";
-import type { User, Location, Job } from "../../App";
+import type { Job } from "../../services/userApi";
 import MessageModal from "../../components/MessageModal/MessageModal";
 import Layout from "../../components/Layout/Layout";
 import moment from "moment";
 import type { CSSProperties } from "react";
+import { useGetCurrentUserQuery } from "../../services/userApi";
 
-interface HomeProps {
-  userLocation: Location | null;
-  user: User | null;
-  setUser: React.Dispatch<React.SetStateAction<User | null>>;
-  setTrigger: React.Dispatch<React.SetStateAction<boolean>>;
-  trigger: boolean;
-}
 
-export default function Home({ userLocation, user, setUser, setTrigger, trigger }: HomeProps) {
+export default function Home() {
+  const dispatch = useDispatch();
+  const { data: user, refetch: refetchUser } = useGetCurrentUserQuery();
+
+  const isMobileModalOpen = useSelector((state: RootState) => state.ui?.isMobileModalOpen);
+  const logInModalOpen = useSelector((state: RootState) => state.ui?.logInModalOpen);
+
+
   const [jobs, setJobs] = useState<Job[]>([]);
   const [jobDescription, setJobDescription] = useState<Job>({} as Job)
-  const [logInModal, setLogInModal] = useState<boolean>(false)
   const [isDisabled, setIsDisabled] = useState<CSSProperties>({})
-  const [isMobileModalOpen, setIsMobileModalOpen] = useState<boolean>(false);
-  const [isMessageModalOpen, setIsMessageModalOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchJobs = async () => {
@@ -42,12 +43,12 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
       }
     }
     fetchJobs()
-  }, [trigger])
+  }, [user])
 
   const handleClick = (job: Job) => {
     setJobDescription(job)
     setIsDisabled({})
-    setIsMobileModalOpen(true)
+    dispatch(toggleMobileModal(true))
   }
 
   const handleSaveJob = async (job: Job) => {
@@ -60,12 +61,12 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
             job_id: job.id.toString()
           });
           if (saved) {
-            setTrigger(!trigger);
+            refetchUser();
           }
         }
       } else {
-        setIsMobileModalOpen(false);
-        setLogInModal(!logInModal);
+        dispatch(toggleMobileModal(false));
+        dispatch(toggleLogInModal(!logInModalOpen));
       }
     } catch (error) {
       await errorLog({
@@ -77,7 +78,7 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
 
   if (!jobs || jobs.length === 0) {
     return (
-      <Layout userLocation={userLocation} user={user} setUser={setUser} setTrigger={setTrigger} logInModal={logInModal} setLogInModal={setLogInModal} >
+      <Layout >
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh', fontSize: '1.2rem', color: '#666' }}>
           <div className="loader"></div>
         </div>
@@ -87,7 +88,7 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
 
   const renderJobDetailsContent = (currentJob: Job) => {
     const isPostOwner = user && currentJob?.user ? user.id.toString() === currentJob.user.id.toString() : false;
-    const isJobAlreadySaved = !!user?.saved_jobs?.some(job => job.id === currentJob.id);
+    const isJobAlreadySaved = user?.saved_jobs?.some(job => job.id === currentJob.id);
 
     return (
       <div className="parent-details">
@@ -128,11 +129,6 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
           <div className="div-btn">
             <MessageModal
               jobId={currentJob?.id?.toString() || ""}
-              user={user}
-              setLogInModal={setLogInModal}
-              setIsMobileModalOpen={setIsMobileModalOpen}
-              isMessageModalOpen={isMessageModalOpen}
-              setIsMessageModalOpen={setIsMessageModalOpen}
             />
             {isJobAlreadySaved ? (
               <button
@@ -160,7 +156,7 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
   const directActiveJob = (jobDescription && jobDescription.user) ? jobDescription : jobs[0];
 
   return (
-    <Layout userLocation={userLocation} user={user} setUser={setUser} setTrigger={setTrigger} logInModal={logInModal} setLogInModal={setLogInModal} setIsMobileModalOpen={setIsMobileModalOpen} isMobileModalOpen={isMobileModalOpen}>
+    <Layout >
       <div className="home-flex-container">
 
         <div className="job-title">
@@ -182,9 +178,9 @@ export default function Home({ userLocation, user, setUser, setTrigger, trigger 
         </div>
 
         {isMobileModalOpen && directActiveJob && (
-          <div className="mobile-detail-modal-overlay" onClick={() => setIsMobileModalOpen(false)}>
+          <div className="mobile-detail-modal-overlay" onClick={() => dispatch(toggleMobileModal(false))}>
             <div className="mobile-detail-modal-content" onClick={(e) => e.stopPropagation()}>
-              <button className="mobile-close-btn" onClick={() => setIsMobileModalOpen(false)}>X Close</button>
+              <button className="mobile-close-btn" onClick={() => dispatch(toggleMobileModal(false))}>X Close</button>
               <div className="mobile-modal-scroll-body">
                 {renderJobDetailsContent(directActiveJob)}
               </div>

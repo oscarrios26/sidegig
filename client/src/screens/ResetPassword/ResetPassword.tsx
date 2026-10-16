@@ -3,14 +3,9 @@ import Layout from "../../components/Layout/Layout";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from 'react-router-dom';
 import { tokenVerification, updatePassword, errorLog } from "../../services/users";
-import type { Location } from "../../App";
 import { TailSpin } from "react-loader-spinner";
 
-interface LocationProps {
-  userLocation: Location | null;
-}
-
-export default function ResetPassword({ userLocation }: LocationProps) {
+export default function ResetPassword() {
   const { id, token } = useParams<{ id: string, token: string }>();
   const navigate = useNavigate();
 
@@ -77,7 +72,7 @@ export default function ResetPassword({ userLocation }: LocationProps) {
 
 
   return (
-    <Layout userLocation={userLocation}>
+    <Layout>
       {
         verified ?
           <div className="reset-pass-div">

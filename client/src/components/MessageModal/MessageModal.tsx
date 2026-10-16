@@ -3,20 +3,17 @@ import Modal from "react-modal";
 import { useState } from 'react';
 import { postMessage } from "../../services/jobs"
 import { verifyUser, errorLog } from '../../services/users';
-import type { User } from "../../App"
 import { TailSpin } from "react-loader-spinner";
 import { checkmark } from 'ionicons/icons';
 import { IonIcon } from '@ionic/react';
+import { useGetCurrentUserQuery } from '../../services/userApi';
+import { useDispatch } from 'react-redux';
+import { toggleLogInModal } from '../../app/uiSlice';
 
 Modal.setAppElement("#root");
 
 interface MessageModalProps {
   jobId: string;
-  user: User | null;
-  setLogInModal?: React.Dispatch<React.SetStateAction<boolean>>;
-  setIsMobileModalOpen?: React.Dispatch<React.SetStateAction<boolean>>;
-  isMessageModalOpen?: boolean;
-  setIsMessageModalOpen?: React.Dispatch<React.SetStateAction<boolean>>;
   btnStyle?: React.CSSProperties;
 }
 
@@ -25,26 +22,11 @@ export interface Message {
   body: string
 }
 
-export default function MessageModal({
-  user,
-  setLogInModal,
-  jobId,
-  btnStyle,
-  setIsMobileModalOpen,
-  isMessageModalOpen: externalIsOpen,
-  setIsMessageModalOpen: setExternalIsOpen
-}: MessageModalProps) {
+export default function MessageModal({ jobId, btnStyle }: MessageModalProps) {
+  const { data: user, refetch: refetchUser } = useGetCurrentUserQuery();
+  const dispatch = useDispatch();
 
-  const [localIsOpen, setLocalIsOpen] = useState<boolean>(false);
-  const isModalOpen = externalIsOpen !== undefined ? externalIsOpen : localIsOpen;
-  const changeModalState = (open: boolean) => {
-    if (setExternalIsOpen) {
-      setExternalIsOpen(open);
-    } else {
-      setLocalIsOpen(open);
-    }
-  };
-
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [isActive, setIsActive] = useState<boolean>(false)
   const [loading, setLoading] = useState<boolean>(false);
   const [message, setMessage] = useState<Message>({ job_id: jobId || "", body: "" });
@@ -66,7 +48,7 @@ export default function MessageModal({
       setLoading(true)
       const resp = await postMessage(message);
       if (resp) {
-        changeModalState(false);
+        setIsModalOpen(false);
         setIsActive(!isActive);
       }
     } catch (error: unknown) {
@@ -84,12 +66,11 @@ export default function MessageModal({
       if (user) {
         const resp = await verifyUser();
         if (resp) {
-          changeModalState(true);
-          setIsMobileModalOpen?.(false);
+          setIsModalOpen(!isModalOpen)
         }
       } else {
-        setIsMobileModalOpen?.(false);
-        setLogInModal?.(prev => !prev);
+        setIsModalOpen(false)
+        dispatch(toggleLogInModal(true));
       }
     }
     catch (error: unknown) {
@@ -101,8 +82,8 @@ export default function MessageModal({
   }
 
   const handleExit = () => {
-    changeModalState(false);
     setMessage({ job_id: jobId || "", body: "" })
+    setIsModalOpen(!isModalOpen)
   }
 
   return (

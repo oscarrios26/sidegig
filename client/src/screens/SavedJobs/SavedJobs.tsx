@@ -1,20 +1,15 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { deleteSavedJob, getSavedJobs, errorLog } from "../../services/users"
-import type { User, Location, Job } from "../../App";
+import { useGetCurrentUserQuery } from "../../services/userApi"
+import type { Job } from "../../services/userApi"
 import Layout from "../../components/Layout/Layout"
 import moment from "moment";
 import "./SavedJobs.css"
 
-interface SaveJobsProps {
-  userLocation: Location | null;
-  user: User | null;
-  setUser: React.Dispatch<React.SetStateAction<User | null>>;
-  setTrigger: React.Dispatch<React.SetStateAction<boolean>>;
-}
-
-export default function SavedJobs({ userLocation, user, setUser, setTrigger }: SaveJobsProps) {
+export default function SavedJobs() {
   const navigate = useNavigate();
+  const { data: user, refetch: refetchUser } = useGetCurrentUserQuery();
   const { id } = useParams<{ id: string }>();
   const [savedJob, setSavedJob] = useState<Job[]>([])
   const [render, setRerender] = useState<boolean>(false)
@@ -45,7 +40,7 @@ export default function SavedJobs({ userLocation, user, setUser, setTrigger }: S
       const resp = await deleteSavedJob(id)
       if (resp) {
         setRerender(prev => !prev)
-        setTrigger(prev => !prev)
+        refetchUser();
       }
     } catch (error: unknown) {
       await errorLog({
@@ -61,7 +56,7 @@ export default function SavedJobs({ userLocation, user, setUser, setTrigger }: S
 
 
   return (
-    <Layout userLocation={userLocation} user={user} setUser={setUser}>
+    <Layout>
       <div className="main-div">
         <p className="p-saved-jobs">Saved Jobs</p>
         {loading ? <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '20vh' }}>
