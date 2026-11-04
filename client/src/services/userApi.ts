@@ -48,7 +48,6 @@ export const userApi = createApi({
     baseQuery: fakeBaseQuery(),
     tagTypes: ["User"],
     endpoints: (builder) => ({
-        
         getCurrentUser: builder.query<User | null, void>({
             async queryFn() {
                 try {
