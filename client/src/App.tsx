@@ -11,9 +11,8 @@ import ResetPassword from "./screens/ResetPassword/ResetPassword";
 import Job from "./screens/Job/Job";
 import Profile from "./screens/Profile/Profile";
 
+const { data: user, isLoading } = useGetCurrentUserQuery();
 const ProtectedRoute = () => {
-  const { data: user, isLoading } = useGetCurrentUserQuery();
-
   if (isLoading) {
     return <div className="loading-container">Verifying your session...</div>;
   }
