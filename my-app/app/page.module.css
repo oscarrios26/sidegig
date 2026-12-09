@@ -1,0 +1,580 @@
+.home-flex-container {
+    display: flex;
+    max-width: 1440px;
+    height: calc(100vh - 140px);
+    margin: 0 auto;
+    margin-top: 100px;
+    padding: 50px 32px;
+    box-sizing: border-box;
+    gap: 32px;
+    align-items: center;
+    justify-content: center;
+}
+
+.job-title {
+    width: 40%;
+    min-width: 40%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-right: 8px;
+    height: 100%;
+    overflow-y: auto;
+    box-sizing: border-box;
+    align-items: center;
+}
+
+.job-title::-webkit-scrollbar,
+.description-div::-webkit-scrollbar {
+    width: 6px;
+}
+
+.job-title::-webkit-scrollbar-track,
+.description-div::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.job-title::-webkit-scrollbar-thumb,
+.description-div::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 10px;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    cursor: pointer;
+    word-break: break-word;
+    padding: 24px;
+    margin-top: 5px;
+    background-color: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #cbd5e1;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.06), 0 4px 12px -5px rgba(0, 0, 0, 0.03);
+    border-color: #94a3b8;
+}
+
+.card.active {
+    background-color: #f8fafc;
+    border-color: #1d4ed8;
+    box-shadow: inset 4px 0 0 #1d4ed8;
+}
+
+.card hr {
+    width: 100%;
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin-top: 16px;
+    margin-bottom: 0;
+}
+
+.title {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 8px;
+    display: -webkit-box;
+    max-width: 100%;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.4;
+    transition: color 0.2s ease;
+}
+
+.card:hover .title {
+    color: #1d4ed8;
+}
+
+.pay {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    color: #1e293b;
+    margin: 0 0 14px 0;
+}
+
+.location-div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    color: #334155;
+    font-size: 0.95rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.timestamp {
+    font-size: 0.85rem;
+    color: #64748b;
+    font-style: normal;
+}
+
+.job-details-div {
+    width: 60%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    padding: 40px;
+    background-color: #ffffff;
+    border-radius: 24px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03);
+    word-break: break-word;
+    box-sizing: border-box;
+    position: relative;
+    top: 0;
+    margin-top: 0;
+}
+
+.parent-details {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.div-details {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.p-title {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 2.2rem;
+    font-weight: 500;
+    color: #0f172a;
+    margin: 0;
+    letter-spacing: -0.8px;
+    line-height: 1.25;
+}
+
+.div-profile {
+    display: flex;
+    align-items: center;
+    margin-top: 6px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+.user-pic {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.div-username {
+    display: flex;
+    flex-direction: column;
+    margin-left: 14px;
+    justify-content: center;
+    width: auto;
+}
+
+.p-username {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #0f172a;
+    margin: 0 0 2px 0;
+}
+
+.p-joineddate {
+    font-size: 13px;
+    color: #475569;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+}
+
+.p-pay {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #1d4ed8;
+    margin: 6px 0 0 0;
+}
+
+.job-details-div hr {
+    width: 100%;
+    border: none;
+    border-top: 1px solid #cbd5e1;
+    margin: 20px 0;
+}
+
+.description-div {
+    width: 100%;
+    flex-grow: 1;
+    overflow-y: auto;
+    padding-right: 12px;
+    margin-bottom: 12px;
+}
+
+.description-div p {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    color: #0f172a;
+    margin: 0;
+}
+
+.div-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid #cbd5e1;
+    gap: 16px;
+}
+
+.msg-btn {
+    margin-top: 15px;
+    padding: 10px 36px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    border-radius: 100px;
+    border: 1px solid #1d4ed8;
+    cursor: pointer;
+    background-color: #1d4ed8;
+    color: white;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.2);
+}
+
+.msg-btn:hover {
+    background-color: #1e40af;
+    border-color: #1e40af;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(29, 78, 216, 0.3);
+    opacity: 1;
+}
+
+.msg-btn:disabled {
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+.saved-job-message {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #15803d;
+    margin: 0;
+    position: absolute;
+    bottom: 60px;
+}
+
+.mobile-detail-modal-overlay {
+    display: none;
+}
+
+.loader {
+    margin: 0 auto;
+    width: 24px;
+    height: 24px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    animation: l5 1s infinite linear alternate;
+}
+
+@keyframes l5 {
+    0% {
+        box-shadow: 35px 0 #1d4ed8, -35px 0 rgba(29, 78, 216, 0.15);
+        background: #1d4ed8;
+    }
+
+    33% {
+        box-shadow: 35px 0 #1d4ed8, -35px 0 rgba(29, 78, 216, 0.15);
+        background: rgba(29, 78, 216, 0.15);
+    }
+
+    66% {
+        box-shadow: 35px 0 rgba(29, 78, 216, 0.15), -35px 0 #1d4ed8;
+        background: rgba(29, 78, 216, 0.15);
+    }
+
+    100% {
+        box-shadow: 35px 0 rgba(29, 78, 216, 0.15), -35px 0 #1d4ed8;
+        background: #1d4ed8;
+    }
+}
+
+@media (max-width: 768px) {
+    .home-flex-container {
+        flex-direction: column;
+        padding: 16px;
+        margin-top: 70px;
+        height: calc(100dvh - 70px);
+        gap: 16px;
+    }
+
+    .job-title {
+        width: 100%;
+        min-width: 100%;
+        padding: 0;
+        overflow-y: auto;
+        border-right: none;
+    }
+
+    .card {
+        max-width: 100%;
+        min-height: auto;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .card:hover {
+        transform: none;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .title {
+        font-size: 1.25rem;
+        color: #1e293b;
+        margin-bottom: 6px;
+    }
+
+    .pay {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #2563eb;
+        margin: 0 0 12px 0;
+    }
+
+    .location-div {
+        font-size: 0.9rem;
+        color: #64748b;
+    }
+
+    .location-div .timestamp {
+        font-size: 0.8rem;
+        color: #94a3b8;
+    }
+
+    .card hr {
+        width: 100%;
+        border-top: 1px solid #f1f5f9;
+        margin-top: 12px;
+    }
+
+    .job-details-div {
+        display: none;
+    }
+
+    .mobile-detail-modal-overlay {
+        display: flex;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(15, 23, 42, 0.4);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        z-index: 1000;
+        justify-content: flex-end;
+        flex-direction: column;
+    }
+
+    .mobile-detail-modal-content {
+        background: #ffffff;
+        width: 100%;
+        max-height: 88vh;
+        border-top-left-radius: 32px;
+        border-top-right-radius: 32px;
+        display: flex;
+        flex-direction: column;
+        padding: 12px 20px 30px 20px;
+        box-sizing: border-box;
+        box-shadow: 0 -20px 40px -10px rgba(15, 23, 42, 0.18);
+        position: relative;
+        animation: slideUpMobile 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .mobile-detail-modal-content::before {
+        content: "";
+        display: block;
+        width: 44px;
+        height: 5px;
+        background-color: #e2e8f0;
+        border-radius: 100px;
+        margin: 0 auto 18px auto;
+        flex-shrink: 0;
+    }
+
+    .mobile-close-btn {
+        position: absolute;
+        top: 24px;
+        right: 20px;
+        background: #f1f5f9;
+        color: #475569;
+        border: none;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 6px 14px;
+        border-radius: 100px;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+        transition: all 0.2s ease;
+        z-index: 10;
+    }
+
+    .mobile-close-btn:active {
+        background-color: #cbd5e1;
+        color: #0f172a;
+        transform: scale(0.96);
+    }
+
+    .mobile-modal-scroll-body {
+        overflow-y: auto;
+        flex-grow: 1;
+        padding-top: 4px;
+        padding-right: 4px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .mobile-detail-modal-content .p-title {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.25;
+        letter-spacing: -0.5px;
+        padding-right: 84px;
+        margin-bottom: 2px;
+    }
+
+    .mobile-detail-modal-content .div-profile {
+        display: flex;
+        align-items: center;
+        margin-top: 14px;
+        padding: 12px 14px;
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        border-radius: 16px;
+        border: 1px solid rgba(226, 232, 240, 0.6);
+    }
+
+    .mobile-detail-modal-content .user-pic {
+        width: 44px;
+        height: 44px;
+        border: 2px solid #ffffff;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .mobile-detail-modal-content .p-username {
+        font-size: 15px;
+        color: #0f172a;
+    }
+
+    .mobile-detail-modal-content .p-joineddate {
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    .mobile-detail-modal-content .p-pay {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #2563eb;
+        margin: 16px 0 4px 0;
+    }
+
+    .mobile-detail-modal-content hr {
+        border-top: 1px solid #f1f5f9;
+        margin: 20px 0;
+    }
+
+    .mobile-detail-modal-content .description-div p {
+        font-size: 1rem;
+        line-height: 1.65;
+        color: #334155;
+    }
+
+    .mobile-detail-modal-content .parent-details .div-btn {
+        border-top: 1px solid #f1f5f9;
+        padding-top: 16px;
+        margin-top: 16px;
+        flex-shrink: 0;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        box-sizing: border-box;
+        position: static;
+    }
+
+    .mobile-detail-modal-content .parent-details .div-btn>button,
+    .mobile-detail-modal-content .parent-details .div-btn>div,
+    .mobile-detail-modal-content .parent-details .div-btn>*,
+    .mobile-detail-modal-content .parent-details .div-btn .msg-btn {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin: 0;
+        height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 12px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        border-radius: 16px;
+        box-sizing: border-box;
+        white-space: nowrap;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .mobile-detail-modal-content .parent-details .div-btn .msg-btn {
+        background-color: #2563eb;
+        border: none;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+    }
+
+    .mobile-detail-modal-content .parent-details .div-btn .msg-btn:active {
+        background-color: #1d4ed8;
+        transform: scale(0.98);
+    }
+
+    .mobile-detail-modal-content .parent-details .div-btn button.msg-btn:disabled {
+        background-color: #e2e8f0;
+        border-color: #e2e8f0;
+        color: #94a3b8;
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+        opacity: 1;
+    }
+}
+
+@keyframes slideUpMobile {
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
