@@ -4,6 +4,7 @@ import styles from "./inbox.module.css";
 import { useState, useEffect } from "react";
 import { getMyMessages, postMessage, getMessagesByJobId } from "@/app/services/jobs";
 import { verifyUser, errorLog } from "@/app/services/users";
+import { FaPaperPlane } from "react-icons/fa";
 import moment from "moment";
 
 export interface JobUser {
@@ -80,6 +81,16 @@ export default function Inbox() {
         fetchMessages();
     }, []);
 
+    useEffect(() => {
+        return () => {
+            setMessages(null);
+            setJobDetails(null);
+            setIsOpen(false);
+            setShowJobInfo(false);
+        };
+    }, []);
+
+
     const handleClick = async (thread: ConversationThread) => {
         try {
             setJobDetails(thread.job);
@@ -151,27 +162,51 @@ export default function Inbox() {
                     </div> : inbox.length === 0 ? (
                         <p className={styles["no-messages-p"]}>No conversations started yet.</p>
                     ) : (
-                        inbox.map((item) => (
-                            <div
-                                className={`${styles["message-list-div"]} ${messages?.conversation_id === item.conversation_id ? styles["active-thread"] : ''}`}
-                                key={item.conversation_id}
-                                onClick={() => handleClick(item)}
-                            >
-                                <div className={styles["avatar-wrapper"]}>
-                                    {item.chatting_with && item.chatting_with.profile_picture ? (
-                                        <img src={`${process.env.NEXT_PUBLIC_WS_PREFIX}/${item.chatting_with.profile_picture}`} alt="profile-pic" className={styles["inbox-user-pic"]} />
-                                    ) : (
-                                        <div className={styles["inbox-user-pic-fallback"]}><i className="fa fa-user" /></div>
-                                    )}
+                        inbox.map((item) => {
+                            const hasUnread = item.messages?.some(
+                                (msg) => !msg.is_read && msg.sender.id !== Number(user.id)
+                            );
+
+                            return (
+                                <div
+                                    className={`${styles["message-list-div"]} ${messages?.conversation_id === item.conversation_id
+                                        ? styles["active-thread"]
+                                        : ""
+                                        }`}
+                                    key={item.conversation_id}
+                                    onClick={() => handleClick(item)}
+                                >
+                                    <div className={styles["avatar-wrapper"]}>
+                                        {item.chatting_with && item.chatting_with.profile_picture ? (
+                                            <img
+                                                src={`${process.env.NEXT_PUBLIC_WS_PREFIX}/${item.chatting_with.profile_picture}`}
+                                                alt="profile-pic"
+                                                className={styles["inbox-user-pic"]}
+                                            />
+                                        ) : (
+                                            <div className={styles["inbox-user-pic-fallback"]}>
+                                                <i className="fa fa-user" />
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className={styles["thread-details"]}>
+                                        <p
+                                            className={styles["inbox-username"]}
+                                            style={{ fontWeight: hasUnread ? "700" : undefined }}
+                                        >
+                                            {item.chatting_with?.email?.split("@")[0] || "User"}
+                                        </p>
+                                        <p className={styles["job-preview-text"]}>Job: {item.job?.title}</p>
+                                        <p className={styles["p-moment"]}>
+                                            {item.messages[0] &&
+                                                moment(item.messages[0].created_at).format("MMM D")}
+                                        </p>
+                                    </div>
+                                    {hasUnread && <span className={styles["unread-dot"]} />}
                                 </div>
-                                <div className={styles["thread-details"]}>
-                                    <p className={styles["inbox-username"]}>{item.chatting_with?.email?.split('@')[0] || "User"}</p>
-                                    <p className={styles["job-preview-text"]}>Job: {item.job?.title}</p>
-                                    <p className={styles["p-moment"]}>{item.messages[0] && moment(item.messages[0].created_at).format('MMM D')}</p>
-                                </div>
-                            </div>
-                        ))
-                    )}
+                            );
+                        }))}
+
                 </div>
                 <div className={`${styles["inbox-message-div"]} ${isOpen ? styles["mobile-visible"] : styles["mobile-hidden"]} ${showJobInfo ? styles["show-info-overlay"] : ''}`}>
                     {isOpen ? (
@@ -210,8 +245,13 @@ export default function Inbox() {
                                         value={textarea}
                                         onChange={(event) => handleChange(event)}
                                     />
-                                    <button className={styles["inbox-btn"]} disabled={!textarea.trim()}>
-                                        <i className="fa fa-paper-plane" />
+                                    <button
+                                        type="submit"
+                                        className={styles["inbox-btn"]}
+                                        disabled={!textarea.trim()}
+                                        aria-label="Send message"
+                                    >
+                                        <FaPaperPlane />
                                     </button>
                                 </div>
                             </form>

@@ -104,7 +104,12 @@ export default function JobForm() {
                 Post a Job
             </button>
             <div>
-                <Modal isOpen={modal} className={styles["post-job-modal"]} onRequestClose={closeModal}>
+                <Modal isOpen={modal} className={styles["post-job-modal"]} onRequestClose={closeModal} style={{
+                    overlay: {
+                        backgroundColor: "rgba(0, 0, 0, 0.5)",
+                        zIndex: 2000,
+                    },
+                }}>
                     <div className={styles["exit-post-job"]}>
                         <button className={styles["exit-job-modal"]} onClick={closeModal}>
                             X
