@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./reset-password.module.css";
-import { useState, useEffect, useActionState } from "react";
+import { Suspense, useState, useEffect, useActionState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { tokenVerification, updatePassword, errorLog } from "@/app/services/users";
 import { TailSpin } from "react-loader-spinner";
@@ -11,7 +11,7 @@ interface ResetPasswordState {
     errorMsg: string;
 }
 
-export default function ResetPassword() {
+function ResetPasswordContent() {
     const { id, token } = useParams<{ id: string; token: string }>();
     const router = useRouter();
 
@@ -46,7 +46,10 @@ export default function ResetPassword() {
         verifyToken();
     }, [id, token]);
 
-    const resetPasswordAction = async (_prevState: ResetPasswordState, formData: FormData): Promise<ResetPasswordState> => {
+    const resetPasswordAction = async (
+        _prevState: ResetPasswordState,
+        formData: FormData
+    ): Promise<ResetPasswordState> => {
         if (!id || !token) {
             return { isError: true, errorMsg: "Invalid or missing reset link." };
         }
@@ -84,7 +87,10 @@ export default function ResetPassword() {
         }
     };
 
-    const [resetState, formAction, isPending] = useActionState(resetPasswordAction, { isError: false, errorMsg: "", });
+    const [resetState, formAction, isPending] = useActionState(resetPasswordAction, {
+        isError: false,
+        errorMsg: "",
+    });
 
     if (isVerifying) {
         return null;
@@ -145,5 +151,13 @@ export default function ResetPassword() {
                 <div className={styles["link-expired-div"]}>Link Expired</div>
             )}
         </>
+    );
+}
+
+export default function ResetPassword() {
+    return (
+        <Suspense fallback={null}>
+            <ResetPasswordContent />
+        </Suspense>
     );
 }

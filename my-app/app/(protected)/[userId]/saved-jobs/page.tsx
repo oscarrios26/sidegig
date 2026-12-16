@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./saved-jobs.module.css";
-import { Fragment, useEffect, useState, useTransition } from "react";
+import { Fragment, Suspense, useEffect, useState, useTransition } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { FaTrash } from "react-icons/fa";
 import { TailSpin } from "react-loader-spinner";
@@ -19,7 +19,7 @@ interface SavedJobItem {
     };
 }
 
-export default function SavedJobs() {
+function SavedJobsContent() {
     const router = useRouter();
     const { userId } = useParams<{ userId: string }>();
     const [savedJob, setSavedJob] = useState<SavedJobItem[]>([]);
@@ -36,7 +36,8 @@ export default function SavedJobs() {
                 }
             } catch (error: unknown) {
                 await errorLog({
-                    error_message: `fetchSavedJobs saved-jobs: ${error instanceof Error ? error.message : "Unknown error"}`,
+                    error_message: `fetchSavedJobs saved-jobs: ${error instanceof Error ? error.message : "Unknown error"
+                        }`,
                     user: userId ? userId : "",
                 });
             } finally {
@@ -146,5 +147,13 @@ export default function SavedJobs() {
                 ))
             )}
         </div>
+    );
+}
+
+export default function SavedJobs() {
+    return (
+        <Suspense fallback={null}>
+            <SavedJobsContent />
+        </Suspense>
     );
 }
