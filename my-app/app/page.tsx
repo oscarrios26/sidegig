@@ -44,6 +44,27 @@ export default function HomePage() {
     setUser(current ?? null);
   };
 
+  const refreshJobs = async () => {
+    try {
+      const jobsResp = await getJobs();
+      if (jobsResp) {
+        const sorted = [...jobsResp].sort(
+          (a: Job, b: Job) =>
+            new Date(b.created_at).getTime() -
+            new Date(a.created_at).getTime()
+        );
+        setJobs(sorted);
+        setSelectedJob(sorted[0] ?? null);
+      }
+    } catch (error) {
+      await errorLog({
+        error_message: `refreshJobs home: ${error instanceof Error ? error.message : "Unknown error"
+          }`,
+        user: "",
+      });
+    }
+  };
+
   useEffect(() => {
     let isMounted = true;
 
@@ -67,7 +88,9 @@ export default function HomePage() {
         setUser(userResp ?? null);
       } catch (error) {
         await errorLog({
-          error_message: `loadInitialData home: ${error instanceof Error ? error.message : "Unknown error"}`, user: "",
+          error_message: `loadInitialData home: ${error instanceof Error ? error.message : "Unknown error"
+            }`,
+          user: "",
         });
       } finally {
         if (isMounted) setLoading(false);
@@ -80,12 +103,20 @@ export default function HomePage() {
       refreshUser();
     };
 
+    const handleJobCreated = () => {
+      refreshJobs();
+    };
+
     window.addEventListener("auth-change", handleAuthChange);
+    window.addEventListener("job-created", handleJobCreated);
 
     return () => {
       isMounted = false;
+      window.removeEventListener("auth-change", handleAuthChange);
+      window.removeEventListener("job-created", handleJobCreated);
     };
   }, []);
+
 
 
   const handleClick = (job: Job) => {
