@@ -66,6 +66,7 @@ export default function JobForm() {
             if (resp) {
                 setJobPost(initialFormValues);
                 setModal((prev) => !prev);
+                window.dispatchEvent(new Event("job-created"));
                 return { isError: false, message: "" };
             }
 
