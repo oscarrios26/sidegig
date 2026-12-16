@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./job.module.css";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { getJob } from "@/app/services/jobs";
 import { verifyUser, errorLog } from "@/app/services/users";
@@ -27,7 +27,7 @@ interface CurrentUser {
     email: string;
 }
 
-export default function Job() {
+function JobContent() {
     const [user, setUser] = useState<CurrentUser | null>(null);
     const { id } = useParams<{ id: string }>();
     const [job, setJob] = useState<JobData>({} as JobData);
@@ -57,7 +57,8 @@ export default function Job() {
                 }
             } catch (error: unknown) {
                 await errorLog({
-                    error_message: `fetchJobs job: ${error instanceof Error ? error.message : "Unknown error"}`,
+                    error_message: `fetchJobs job: ${error instanceof Error ? error.message : "Unknown error"
+                        }`,
                     user: user ? user.id.toString() : "",
                 });
             } finally {
@@ -121,5 +122,13 @@ export default function Job() {
                 </div>
             )}
         </>
+    );
+}
+
+export default function Job() {
+    return (
+        <Suspense fallback={null}>
+            <JobContent />
+        </Suspense>
     );
 }
