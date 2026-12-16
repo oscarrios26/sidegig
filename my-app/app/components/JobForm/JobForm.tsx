@@ -1,11 +1,16 @@
 "use client";
 
 import styles from "./JobForm.module.css";
-import { useEffect, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { postJob } from "@/app/services/jobs";
 import { verifyUser, errorLog } from "@/app/services/users";
 import { TailSpin } from "react-loader-spinner";
 import Modal from "react-modal";
+
+interface JobFormState {
+    isError: boolean;
+    message: string;
+}
 
 export interface JobFormValues {
     title: string;
@@ -28,15 +33,12 @@ const initialFormValues = {
 export default function JobForm() {
     const [userId, setUserId] = useState<string>("");
     const [modal, setModal] = useState<boolean>(false);
-    const [loading, setLoading] = useState<boolean>(false);
-    const [message, setMessage] = useState<string>("");
-    const [myStyle, setMyStyle] = useState<React.CSSProperties>({});
     const [jobPost, setJobPost] = useState<JobFormValues>(initialFormValues);
 
     useEffect(() => {
         Modal.setAppElement("body");
-        verifyUser().then((u) => {
-            if (u?.id) setUserId(u.id.toString());
+        verifyUser().then((user) => {
+            if (user?.id) setUserId(user.id.toString());
         });
     }, []);
 
@@ -47,31 +49,48 @@ export default function JobForm() {
         });
     };
 
-    const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
+    const postJobAction = async (_prevState: JobFormState, formData: FormData): Promise<JobFormState> => {
         try {
-            setLoading(true);
-            const resp = await postJob(jobPost);
+            const newJob = {
+                ...jobPost,
+                title: (formData.get("title") as string) ?? jobPost.title,
+                description: (formData.get("description") as string) ?? jobPost.description,
+                pay: (formData.get("pay") as string) ?? jobPost.pay,
+                country: (formData.get("country") as string) ?? "United States",
+                state: (formData.get("state") as string) ?? jobPost.state,
+                city: (formData.get("city") as string) ?? jobPost.city,
+                zip_code: (formData.get("zip_code") as string) ?? jobPost.zip_code,
+            };
+
+            const resp = await postJob(newJob);
             if (resp) {
                 setJobPost(initialFormValues);
-                setModal(!modal);
+                setModal((prev) => !prev);
+                return { isError: false, message: "" };
             }
+
+            return {
+                isError: true,
+                message: "Internal error please try again later.",
+            };
         } catch (error: unknown) {
-            setMyStyle({ color: "red" });
-            setMessage("Internal error please try again later.");
             await errorLog({
-                error_message: `postJob JobForm.tsx: ${error instanceof Error ? error.message : "Unknown error"}`,
+                error_message: `onSubmit JobForm.tsx: ${error instanceof Error ? error.message : "Unknown error"
+                    }`,
                 user: userId,
             });
-        } finally {
-            setLoading(false);
+            return {
+                isError: true,
+                message: "Internal error please try again later.",
+            };
         }
     };
+
+    const [formState, formAction, isPending] = useActionState(postJobAction, { isError: false, message: "" });
 
     const closeModal = () => {
         setModal(!modal);
         setJobPost(initialFormValues);
-        setMessage("");
     };
 
     const handleClick = () => {
@@ -84,17 +103,20 @@ export default function JobForm() {
                 Post a Job
             </button>
             <div>
-                <Modal isOpen={modal} className={styles["post-job-modal"]}>
+                <Modal isOpen={modal} className={styles["post-job-modal"]} onRequestClose={closeModal}>
                     <div className={styles["exit-post-job"]}>
                         <button className={styles["exit-job-modal"]} onClick={closeModal}>
                             X
                         </button>
                     </div>
-                    <form action="POST" onSubmit={onSubmit}>
+                    <form action={formAction}>
                         <div className={styles["formjob-div"]}>
                             <p className={styles["post-job-p"]}>Post a Job</p>
-                            <div className={styles.message} style={myStyle}>
-                                {message}
+                            <div
+                                className={styles.message}
+                                style={{ color: formState.isError ? "red" : undefined }}
+                            >
+                                {formState.message}
                             </div>
                             <input
                                 type="text"
@@ -127,11 +149,18 @@ export default function JobForm() {
                                 title="Numbers only."
                                 onChange={handleChange}
                             />
-                            <select name="country" id="select-country">
-                                <option value="United Stated">United Stated</option>
+                            <select name="country" id="select-country" className={styles["form-text"]} defaultValue="United States">
+                                <option value="United States">United States</option>
                             </select>
 
-                            <select name="state" id="select-state" onChange={handleChange} required>
+                            <select
+                                name="state"
+                                id="select-state"
+                                className={styles["form-text"]}
+                                value={jobPost.state}
+                                onChange={handleChange}
+                                required
+                            >
                                 <option value="">Select State</option>
                                 <option value="AL">Alabama</option>
                                 <option value="AK">Alaska</option>
@@ -208,8 +237,11 @@ export default function JobForm() {
                                 title="Numbers only."
                                 onChange={handleChange}
                             />
-                            <button className={styles["post-job-btn"]}>
-                                {loading ? (
+                            <button
+                                type="submit"
+                                className={styles["post-job-btn"]}
+                                disabled={isPending}>
+                                {isPending ? (
                                     <TailSpin
                                         height="23px"
                                         width="100%"
@@ -224,6 +256,7 @@ export default function JobForm() {
                             </button>
                         </div>
                     </form>
+
                 </Modal>
             </div>
         </>

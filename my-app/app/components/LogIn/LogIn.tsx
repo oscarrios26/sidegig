@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./LogIn.module.css";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useActionState } from "react";
 import { logIn, errorLog } from "@/app/services/users";
 import { useRouter } from "next/navigation";
 import { TailSpin } from "react-loader-spinner";
@@ -27,19 +27,22 @@ export default function LogIn() {
     const router = useRouter();
 
     const [open, setOpen] = useState<boolean>(false);
-    const [loading, setLoading] = useState<boolean>(false);
     const [passwordEye, setPasswordEye] = useState<boolean>(false);
     const [credentials, setCredentials] = useState<JobFormValues>(initialFormValues);
 
     useEffect(() => {
-        Modal.setAppElement("body");
-
         const handleOpenLogin = () => setOpen(true);
+        const handleCloseLogin = () => setOpen(false);
+
         window.addEventListener("open-login-modal", handleOpenLogin);
+        window.addEventListener("close-login-modal", handleCloseLogin);
+
         return () => {
             window.removeEventListener("open-login-modal", handleOpenLogin);
+            window.removeEventListener("close-login-modal", handleCloseLogin);
         };
     }, []);
+
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setCredentials({
@@ -48,36 +51,42 @@ export default function LogIn() {
         });
     };
 
-    const onLogIn = async (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
+
+    interface LoginState {
+        isError: boolean;
+        errorMsg: string;
+    };
+
+    const logInAction = async (_prevState: LoginState, formData: FormData): Promise<LoginState> => {
+        const email = (formData.get("email") as string) ?? "";
+        const password = (formData.get("password") as string) ?? "";
+
         try {
-            const userCredentials = {
-                email: credentials.email,
-                password: credentials.password,
-            };
-            setLoading(true);
-            const resp = await logIn(userCredentials);
+            const resp = await logIn({ email, password });
             if (resp) {
                 setOpen(false);
                 window.dispatchEvent(new Event("auth-change"));
                 router.push("/");
+                return { isError: false, errorMsg: "" };
             }
+            return { isError: true, errorMsg: "Invalid Credentials" };
         } catch (error: unknown) {
-            setCredentials({
-                isError: true,
-                errorMsg: "Invalid Credentials",
+            setCredentials((prev) => ({
+                ...prev,
                 email: "",
                 password: "",
-            });
+            }));
             await errorLog({
-                error_message: `logIn LogIn.tsx: ${error instanceof Error ? error.message : "Unknown error"
+                error_message: `onLogIn LogIn.tsx: ${error instanceof Error ? error.message : "Unknown error"
                     }`,
-                user: credentials.email,
+                user: email,
             });
-        } finally {
-            setLoading(false);
+            return { isError: true, errorMsg: "Invalid Credentials" };
         }
     };
+
+    const [loginState, formAction, isPending] = useActionState(logInAction, { isError: false, errorMsg: "", });
+
 
     const handleClose = () => {
         setOpen(false);
@@ -110,10 +119,10 @@ export default function LogIn() {
                         </button>
                     </div>
                     <div className={styles["modal-div"]}>
-                        <form className={styles["credentials-form"]} onSubmit={onLogIn}>
+                        <form className={styles["credentials-form"]} action={formAction}>
                             <p className={styles["login-title"]}>Sign In</p>
                             <div className={styles["div-errormsg"]}>
-                                {credentials.isError ? credentials.errorMsg : ""}
+                                {loginState.isError ? loginState.errorMsg : ""}
                             </div>
                             <input
                                 type="text"
@@ -147,8 +156,12 @@ export default function LogIn() {
                                 )}
                             </div>
 
-                            <button className={styles["logIn-btn"]}>
-                                {loading ? (
+                            <button
+                                type="submit"
+                                className={styles["logIn-btn"]}
+                                disabled={isPending}
+                            >
+                                {isPending ? (
                                     <TailSpin
                                         height="23px"
                                         width="100%"
@@ -162,6 +175,7 @@ export default function LogIn() {
                                 )}
                             </button>
                         </form>
+
                         <div className={styles["sign-up-div"]}>
                             Don&apos;t have an account? <SignUp />
                         </div>

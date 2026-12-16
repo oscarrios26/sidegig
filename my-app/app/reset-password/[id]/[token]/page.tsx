@@ -1,14 +1,15 @@
 "use client";
 
-import styles from "./ResetPassword.module.css";
-import { useState, useEffect } from "react";
+import styles from "./reset-password.module.css";
+import { useState, useEffect, useActionState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import {
-    tokenVerification,
-    updatePassword,
-    errorLog,
-} from "@/app/services/users";
+import { tokenVerification, updatePassword, errorLog } from "@/app/services/users";
 import { TailSpin } from "react-loader-spinner";
+
+interface ResetPasswordState {
+    isError: boolean;
+    errorMsg: string;
+}
 
 export default function ResetPassword() {
     const { id, token } = useParams<{ id: string; token: string }>();
@@ -17,8 +18,6 @@ export default function ResetPassword() {
     const [verified, setVerified] = useState<boolean>(false);
     const [password, setPassword] = useState<string>("");
     const [confirmPassword, setConfirmPassword] = useState<string>("");
-    const [loading, setLoading] = useState<boolean>(false);
-    const [errorMessage, setErrorMessage] = useState<string>("");
     const [isVerifying, setIsVerifying] = useState<boolean>(true);
 
     useEffect(() => {
@@ -36,7 +35,7 @@ export default function ResetPassword() {
             } catch (error: unknown) {
                 setVerified(false);
                 await errorLog({
-                    error_message: `tokenVerification ResetPassword.tsx: ${error instanceof Error ? error.message : "Unknown error"
+                    error_message: `verifyToken reset-password: ${error instanceof Error ? error.message : "Unknown error"
                         }`,
                     user: id ? id : "",
                 });
@@ -47,36 +46,45 @@ export default function ResetPassword() {
         verifyToken();
     }, [id, token]);
 
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        if (!id || !token) return;
+    const resetPasswordAction = async (_prevState: ResetPasswordState, formData: FormData): Promise<ResetPasswordState> => {
+        if (!id || !token) {
+            return { isError: true, errorMsg: "Invalid or missing reset link." };
+        }
+
+        const newPassword = (formData.get("password") as string) ?? "";
+        const confirm = (formData.get("confirmPassword") as string) ?? "";
+
+        if (newPassword !== confirm) {
+            setPassword("");
+            setConfirmPassword("");
+            return { isError: true, errorMsg: "Passwords don't match." };
+        }
+
         try {
-            if (password === confirmPassword) {
-                setLoading(true);
-                const resp = await updatePassword({
-                    userId: id,
-                    token: token,
-                    password: password,
-                });
-                if (resp) {
-                    setVerified(false);
-                    router.push("/");
-                }
-            } else {
-                setErrorMessage("Passwords don't match.");
-                setPassword("");
-                setConfirmPassword("");
+            const resp = await updatePassword({
+                userId: id,
+                token: token,
+                password: newPassword,
+            });
+
+            if (resp) {
+                setVerified(false);
+                router.push("/");
+                return { isError: false, errorMsg: "" };
             }
+
+            return { isError: true, errorMsg: "Failed to reset password." };
         } catch (error: unknown) {
             await errorLog({
-                error_message: `updatePassword ResetPassword.tsx: ${error instanceof Error ? error.message : "Unknown error"
+                error_message: `resetPasswordAction reset-password: ${error instanceof Error ? error.message : "Unknown error"
                     }`,
                 user: id ? id : "",
             });
-        } finally {
-            setLoading(false);
+            return { isError: true, errorMsg: "Something went wrong. Please try again." };
         }
     };
+
+    const [resetState, formAction, isPending] = useActionState(resetPasswordAction, { isError: false, errorMsg: "", });
 
     if (isVerifying) {
         return null;
@@ -87,14 +95,17 @@ export default function ResetPassword() {
             {verified ? (
                 <div className={styles["reset-pass-div"]}>
                     <p className={styles["p-reset-pass"]}>Reset Password</p>
-                    <form action="POST" onSubmit={handleSubmit}>
+                    <form action={formAction}>
                         <div className={styles["password-error-div"]}>
-                            <p className={styles["password-error"]}>{errorMessage}</p>
+                            <p className={styles["password-error"]}>
+                                {resetState.isError ? resetState.errorMsg : ""}
+                            </p>
                         </div>
                         <div className={styles["reset-pass-form"]}>
                             <p>New Password</p>
                             <input
                                 type="password"
+                                name="password"
                                 className={styles["input-text"]}
                                 required
                                 value={password}
@@ -103,13 +114,18 @@ export default function ResetPassword() {
                             <p>Confirm new Password</p>
                             <input
                                 type="password"
+                                name="confirmPassword"
                                 className={styles["input-text"]}
                                 required
                                 value={confirmPassword}
                                 onChange={(e) => setConfirmPassword(e.target.value)}
                             />
-                            <button className={styles["pass-reset-btn"]}>
-                                {loading ? (
+                            <button
+                                type="submit"
+                                className={styles["pass-reset-btn"]}
+                                disabled={isPending}
+                            >
+                                {isPending ? (
                                     <TailSpin
                                         height="23px"
                                         width="100%"

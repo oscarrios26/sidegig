@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./SignUp.module.css";
-import { useEffect, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { signUp, errorLog } from "@/app/services/users";
 import { TailSpin } from "react-loader-spinner";
 import axios from "axios";
@@ -29,7 +29,6 @@ const initialFormValues: SignUpValues = {
 export default function SignUp() {
     const router = useRouter();
     const [modal, setModal] = useState<boolean>(false);
-    const [loading, setLoading] = useState<boolean>(false);
     const [passwordEye, setPasswordEye] = useState<boolean>(false);
     const [credentials, setCredentials] = useState<SignUpValues>(initialFormValues);
 
@@ -44,56 +43,68 @@ export default function SignUp() {
         });
     };
 
-    const onSignUp = async (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
+    interface SignUpState {
+        isError: boolean;
+        errorMsg: string;
+    }
+
+    const signUpAction = async (_prevState: SignUpState, formData: FormData): Promise<SignUpState> => {
+        const first_name = (formData.get("first_name") as string) ?? "";
+        const last_name = (formData.get("last_name") as string) ?? "";
+        const email = (formData.get("email") as string) ?? "";
+        const password = (formData.get("password") as string) ?? "";
+
         try {
-            setLoading(true);
-            const { first_name, last_name, email, password } = credentials;
             const resp = await signUp({ first_name, last_name, email, password });
             if (resp) {
                 setCredentials(initialFormValues);
                 setModal(false);
+                setCredentials((prev) => ({ ...prev, password: "" }));
                 window.dispatchEvent(new Event("auth-change"));
                 router.push("/");
+                return { isError: false, errorMsg: "" };
             }
+            return { isError: true, errorMsg: "Sign up failed. Please try again." };
         } catch (error: unknown) {
+            let errorMsg = "An unexpected error occurred.";
+
             if (axios.isAxiosError(error)) {
                 const serverMessage = error.response?.data?.message;
                 if (serverMessage === "email already exist.") {
-                    setCredentials({
-                        email: "",
-                        password: "",
-                        first_name: "",
-                        last_name: "",
-                        isError: true,
-                        errorMsg: serverMessage,
-                    });
+                    errorMsg = serverMessage;
                 } else if (error.message === "Request failed with status code 500") {
-                    setCredentials({
-                        email: "",
-                        password: "",
-                        first_name: "",
-                        last_name: "",
-                        isError: true,
-                        errorMsg: "username already exist.",
-                    });
+                    errorMsg = "username already exist.";
                 }
             }
+
+            setCredentials(initialFormValues);
+            setCredentials((prev) => ({ ...prev, password: "" }));
+
             await errorLog({
-                error_message: `SignUp SignUp.tsx: ${error instanceof Error ? error.message : "Unknown error"
+                error_message: `onSignUp SignUp.tsx: ${error instanceof Error ? error.message : "Unknown error"
                     }`,
-                user: credentials.email,
+                user: email,
             });
-        } finally {
-            setLoading(false);
+
+            return { isError: true, errorMsg };
         }
     };
+
+    const [signUpState, formAction, isPending] = useActionState(signUpAction, { isError: false, errorMsg: "" });
 
     const handleClick = () => {
         setModal(false);
         setCredentials(initialFormValues);
+        window.dispatchEvent(new Event("close-login-modal"));
         window.dispatchEvent(new Event("open-login-modal"));
     };
+
+    const handleCloseAll = () => {
+        setModal(false);
+        setCredentials(initialFormValues);
+        window.dispatchEvent(new Event("close-login-modal"));
+    };
+
 
     const showPassword = () => {
         setPasswordEye((prev) => !prev);
@@ -114,8 +125,7 @@ export default function SignUp() {
                 <button
                     type="button"
                     className={styles["sign-up-btn"]}
-                    onClick={handleOpenModal}
-                >
+                    onClick={handleOpenModal}>
                     Sign up
                 </button>
             </div>
@@ -125,13 +135,13 @@ export default function SignUp() {
                     onRequestClose={handleClick}
                     className={styles["parent-modal-signup"]}
                 >
-                    <div className={styles["exit-signup"]} onClick={handleClick}>
+                    <div className={styles["exit-signup"]} onClick={handleCloseAll}>
                         X
                     </div>
-                    <form className={styles["flex-form-signup"]} onSubmit={onSignUp}>
+                    <form className={styles["flex-form-signup"]} action={formAction}>
                         <p className={styles["p-signup"]}>Sign Up</p>
                         <div className={styles["sign-up-error"]}>
-                            <p>{credentials.isError ? credentials.errorMsg : ""}</p>
+                            <p>{signUpState.isError ? signUpState.errorMsg : ""}</p>
                         </div>
                         <input
                             type="text"
@@ -190,8 +200,7 @@ export default function SignUp() {
                                 style={{ fontSize: "14px", marginTop: "8px" }}
                             >
                                 <div style={{ color: isLongEnough ? "green" : "red" }}>
-                                    {isLongEnough ? "✓" : "✗"} Minimum 8 characters ({pass.length}
-                                    /30)
+                                    {isLongEnough ? "✓" : "✗"} Minimum 8 characters ({pass.length}/30)
                                 </div>
                                 <div style={{ color: hasNumber ? "green" : "red" }}>
                                     {hasNumber ? "✓" : "✗"} Contains at least 1 number
@@ -201,8 +210,12 @@ export default function SignUp() {
                                 </div>
                             </div>
                         </div>
-                        <button className={styles["signup-button"]}>
-                            {loading ? (
+                        <button
+                            type="submit"
+                            className={styles["signup-button"]}
+                            disabled={isPending}
+                        >
+                            {isPending ? (
                                 <div className={styles["sign-up-spinner"]}>
                                     <TailSpin
                                         height="23px"
@@ -218,6 +231,7 @@ export default function SignUp() {
                             )}
                         </button>
                     </form>
+
                 </Modal>
             </div>
         </div>

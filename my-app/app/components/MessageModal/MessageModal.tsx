@@ -2,7 +2,7 @@
 
 import styles from "./MessageModal.module.css";
 import Modal from "react-modal";
-import { useEffect, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { postMessage } from "@/app/services/jobs";
 import { verifyUser, errorLog } from "@/app/services/users";
 import { TailSpin } from "react-loader-spinner";
@@ -14,6 +14,11 @@ interface MessageModalProps {
     btnStyle?: React.CSSProperties;
 }
 
+interface MessageFormState {
+    isError: boolean;
+    errorMsg: string;
+}
+
 export interface Message {
     job_id: string;
     body: string;
@@ -23,18 +28,14 @@ export default function MessageModal({ jobId, btnStyle }: MessageModalProps) {
     const [userId, setUserId] = useState<string>("");
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
     const [isActive, setIsActive] = useState<boolean>(false);
-    const [loading, setLoading] = useState<boolean>(false);
-    const [message, setMessage] = useState<Message>({
-        job_id: jobId || "",
-        body: "",
-    });
+    const [message, setMessage] = useState<Message>({ job_id: jobId || "", body: "", });
 
     useEffect(() => {
         Modal.setAppElement("body");
 
         const loadUser = () => {
             verifyUser()
-                .then((u) => setUserId(u?.id ? u.id.toString() : ""))
+                .then((user) => setUserId(user?.id ? user.id.toString() : ""))
                 .catch(() => setUserId(""));
         };
 
@@ -54,28 +55,37 @@ export default function MessageModal({ jobId, btnStyle }: MessageModalProps) {
         });
     };
 
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        if (isTextareaEmpty) return;
+    const sendMessageAction = async (_prevState: MessageFormState, formData: FormData): Promise<MessageFormState> => {
+        const body = ((formData.get("body") as string) ?? message.body).trim();
+        if (!body) {
+            return { isError: true, errorMsg: "Message cannot be empty." };
+        }
 
         try {
-            setLoading(true);
-            const resp = await postMessage(message);
+            const resp = await postMessage({
+                ...message,
+                body,
+            });
+
             if (resp) {
                 setMessage({ job_id: jobId || "", body: "" });
                 setIsModalOpen(false);
                 setIsActive(true);
+                return { isError: false, errorMsg: "" };
             }
+
+            return { isError: true, errorMsg: "Failed to send message." };
         } catch (error: unknown) {
             await errorLog({
-                error_message: `postMessage MessageModal.tsx: ${error instanceof Error ? error.message : "Unknown error"
+                error_message: `handleSubmit MessageModal.tsx: ${error instanceof Error ? error.message : "Unknown error"
                     }`,
                 user: userId,
             });
-        } finally {
-            setLoading(false);
+            return { isError: true, errorMsg: "Internal error. Please try again." };
         }
     };
+
+    const [msgState, formAction, isPending] = useActionState(sendMessageAction, { isError: false, errorMsg: "" });
 
     const handleClick = async () => {
         try {
@@ -90,8 +100,7 @@ export default function MessageModal({ jobId, btnStyle }: MessageModalProps) {
             }
         } catch (error: unknown) {
             await errorLog({
-                error_message: `verifyUser MessageModal.tsx: ${error instanceof Error ? error.message : "Unknown error"
-                    }`,
+                error_message: `handleClick MessageModal.tsx: ${error instanceof Error ? error.message : "Unknown error"}`,
                 user: userId,
             });
         }
@@ -120,10 +129,13 @@ export default function MessageModal({ jobId, btnStyle }: MessageModalProps) {
                 <p className={styles["exit-message-modal"]} onClick={handleExit}>
                     X
                 </p>
-                <form onSubmit={handleSubmit}>
+                <form action={formAction}>
                     <div className={styles["parent-comment-div"]}>
                         <div>
                             <p className={styles["p-send-message"]}>Send Message</p>
+                            {msgState.isError && (
+                                <p style={{ color: "red", fontSize: "14px" }}>{msgState.errorMsg}</p>
+                            )}
                         </div>
                         <div className={styles.textarea}>
                             <textarea
@@ -137,10 +149,11 @@ export default function MessageModal({ jobId, btnStyle }: MessageModalProps) {
                             />
                         </div>
                         <button
+                            type="submit"
                             className={styles["msg-btn"]}
-                            disabled={isTextareaEmpty || loading}
+                            disabled={isTextareaEmpty || isPending}
                         >
-                            {loading ? (
+                            {isPending ? (
                                 <TailSpin
                                     height="23px"
                                     width="100%"
@@ -155,6 +168,7 @@ export default function MessageModal({ jobId, btnStyle }: MessageModalProps) {
                         </button>
                     </div>
                 </form>
+
             </Modal>
 
             <div className={isActive ? styles.wrapper : styles.inactive}>

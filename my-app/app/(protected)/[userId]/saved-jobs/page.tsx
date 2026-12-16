@@ -1,13 +1,11 @@
 "use client";
 
-import styles from "./SavedJobs.module.css";
-import { Fragment, useEffect, useState } from "react";
+import styles from "./saved-jobs.module.css";
+import { Fragment, useEffect, useState, useTransition } from "react";
 import { useParams, useRouter } from "next/navigation";
-import {
-    deleteSavedJob,
-    getSavedJobs,
-    errorLog,
-} from "@/app/services/users";
+import { FaTrash } from "react-icons/fa";
+import { TailSpin } from "react-loader-spinner";
+import { deleteSavedJob, getSavedJobs, errorLog } from "@/app/services/users";
 import moment from "moment";
 
 interface SavedJobItem {
@@ -38,8 +36,7 @@ export default function SavedJobs() {
                 }
             } catch (error: unknown) {
                 await errorLog({
-                    error_message: `getSavedJobs SavedJobs.tsx: ${error instanceof Error ? error.message : "Unknown error"
-                        }`,
+                    error_message: `fetchSavedJobs saved-jobs: ${error instanceof Error ? error.message : "Unknown error"}`,
                     user: userId ? userId : "",
                 });
             } finally {
@@ -49,20 +46,24 @@ export default function SavedJobs() {
         fetchSavedJobs();
     }, [userId, render]);
 
-    const handleDelete = async (jobId: string) => {
-        try {
-            const resp = await deleteSavedJob(jobId);
-            if (resp) {
-                setRerender((prev) => !prev);
-                window.dispatchEvent(new Event("auth-change"));
+    const [isDeleting, startTransition] = useTransition();
+
+    const handleDelete = (jobId: string) => {
+        startTransition(async () => {
+            try {
+                const resp = await deleteSavedJob(jobId);
+                if (resp) {
+                    setRerender((prev) => !prev);
+                    window.dispatchEvent(new Event("auth-change"));
+                }
+            } catch (error: unknown) {
+                await errorLog({
+                    error_message: `handleDelete saved-jobs: ${error instanceof Error ? error.message : "Unknown error"
+                        }`,
+                    user: userId ? userId : "",
+                });
             }
-        } catch (error: unknown) {
-            await errorLog({
-                error_message: `deleteSavedJob SavedJobs.tsx: ${error instanceof Error ? error.message : "Unknown error"
-                    }`,
-                user: userId ? userId : "",
-            });
-        }
+        });
     };
 
     const handleClick = (jobId: string) => {
@@ -98,7 +99,7 @@ export default function SavedJobs() {
                                     />
                                 ) : (
                                     <img
-                                        src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"
+                                        src={`${process.env.NEXT_PUBLIC_DEFAULT_AVATAR}`}
                                         alt="user-pic"
                                         className={styles["user-pic"]}
                                     />
@@ -117,10 +118,27 @@ export default function SavedJobs() {
                                 ).format("LL")}`}</p>
                             </div>
                             <div className={styles["trash-div"]}>
-                                <i
-                                    className="fa fa-trash-o"
+                                <button
+                                    type="button"
+                                    className={styles["trash-btn"]}
                                     onClick={() => handleDelete(job.id.toString())}
-                                ></i>
+                                    disabled={isDeleting}
+                                    aria-label="Delete saved job"
+                                >
+                                    {isDeleting ? (
+                                        <TailSpin
+                                            height="18px"
+                                            width="18px"
+                                            color="red"
+                                            ariaLabel="tail-spin-loading"
+                                            radius="0"
+                                            strokeWidth="4"
+                                            visible={true}
+                                        />
+                                    ) : (
+                                        <FaTrash />
+                                    )}
+                                </button>
                             </div>
                         </div>
                         <hr className={styles["hr-jobs"]} style={{ width: "90%" }} />

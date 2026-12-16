@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "./Inbox.module.css";
+import styles from "./inbox.module.css";
 import { useState, useEffect } from "react";
 import { getMyMessages, postMessage, getMessagesByJobId } from "@/app/services/jobs";
 import { verifyUser, errorLog } from "@/app/services/users";
@@ -72,7 +72,7 @@ export default function Inbox() {
                     setInbox(resp);
                 }
             } catch (error: unknown) {
-                await errorLog({ error_message: `getMyMessages Inbox.tsx:${error instanceof Error ? error.message : 'Unknown error'}`, user: user ? user.id.toString() : '' });
+                await errorLog({ error_message: `fetchInbox inbox: ${error instanceof Error ? error.message : 'Unknown error'}`, user: user ? user.id.toString() : '' });
             } finally {
                 setLoading(false);
             }
@@ -95,7 +95,7 @@ export default function Inbox() {
                 });
             }
         } catch (error: unknown) {
-            await errorLog({ error_message: `getMessagesByJobId Inbox.tsx:${error instanceof Error ? error.message : 'Unknown error'}`, user: user ? user.id.toString() : '' });
+            await errorLog({ error_message: `handleClick inbox: ${error instanceof Error ? error.message : 'Unknown error'}`, user: user ? user.id.toString() : '' });
         }
     };
 
@@ -122,7 +122,7 @@ export default function Inbox() {
             }
         } catch (error: unknown) {
             await errorLog({
-                error_message: `handleSubmit Inbox.tsx: ${error instanceof Error ? error.message : 'Unknown error'}`,
+                error_message: `handleSubmit inbox: ${error instanceof Error ? error.message : 'Unknown error'}`,
                 user: user ? user.id.toString() : ''
             });
         }

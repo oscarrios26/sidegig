@@ -1,15 +1,14 @@
 "use client";
 
-import styles from "./Profile.module.css";
+import styles from "./profile.module.css";
 import { getUserJob, deleteJob } from "@/app/services/jobs";
 import { createPicture, verifyUser, errorLog } from "@/app/services/users";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition, useActionState, Suspense } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { TailSpin } from "react-loader-spinner";
 import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
 import moment from "moment";
 import randomstring from "randomstring";
-import AWS from "aws-sdk";
 
 interface Job {
     id: number;
@@ -27,33 +26,23 @@ interface CurrentUser {
     profile_picture?: string;
 }
 
-export default function Profile() {
+function ProfileContent() {
     const { id } = useParams<{ id: string }>();
     const router = useRouter();
-    const [user, setUser] = useState<CurrentUser | null>(null);
 
+    const [user, setUser] = useState<CurrentUser | null>(null);
     const [jobs, setJobs] = useState<Job[]>([]);
     const [profilePic, setProfilePic] = useState<File | null>(null);
     const [fileName, setFileName] = useState<string>("");
-    const [loading, setLoading] = useState<boolean>(false);
-    const [spin, setSpin] = useState<boolean>(false);
     const [disable, setDisable] = useState<boolean>(true);
-    const [disabledStyle, setDisabledStyle] = useState<React.CSSProperties>({
-        opacity: "0.5",
-    });
+    const [disabledStyle, setDisabledStyle] = useState<React.CSSProperties>({ opacity: "0.5", });
     const [render, setRender] = useState<boolean>(false);
     const [retrieving, setRetrieving] = useState<boolean>(true);
-
-    const s3 = new AWS.S3({
-        accessKeyId: process.env.NEXT_PUBLIC_ACCESS_KEY_ID || "",
-        secretAccessKey: process.env.NEXT_PUBLIC_SECRET_ACCESS_KEY || "",
-        region: process.env.NEXT_PUBLIC_REGION || "",
-    });
 
     useEffect(() => {
         const loadUser = () => {
             verifyUser()
-                .then((u) => setUser(u ?? null))
+                .then((user) => setUser(user ?? null))
                 .catch(() => setUser(null));
         };
 
@@ -80,8 +69,7 @@ export default function Profile() {
                 }
             } catch (error: unknown) {
                 await errorLog({
-                    error_message: `getUserJob profile.tsx: ${error instanceof Error ? error.message : "Unknown error"
-                        }`,
+                    error_message: `fetchJobs profile: ${error instanceof Error ? error.message : "Unknown error"}`,
                     user: user ? user.id.toString() : "",
                 });
             } finally {
@@ -101,28 +89,11 @@ export default function Profile() {
         }
     };
 
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
+
+    const uploadPictureAction = async (_prevState: unknown) => {
         try {
-            if (!user) return;
-            setLoading(true);
-            if (user.profile_picture && user.profile_picture.trim() !== "") {
-                const deleteParams = {
-                    Bucket: "sidegig-images",
-                    Key: `${user.profile_picture}`,
-                };
-                try {
-                    await s3.deleteObject(deleteParams).promise();
-                } catch (s3DeleteError: unknown) {
-                    await errorLog({
-                        error_message: `s3.deleteObject profile.tsx: ${s3DeleteError instanceof Error
-                                ? s3DeleteError.message
-                                : "Unknown error"
-                            }`,
-                        user: user ? user.id.toString() : "",
-                    });
-                }
-            }
+            if (!user || !profilePic) return { success: false };
+
             const string = randomstring.generate({
                 length: 12,
                 charset: "alphabetic",
@@ -130,62 +101,73 @@ export default function Profile() {
 
             const newFileName = `${id}-${string}.jpeg`;
 
-            if (!profilePic) {
-                return;
+            const uploadData = new FormData();
+            uploadData.append("file", profilePic);
+            uploadData.append("fileName", newFileName);
+            if (user.profile_picture) {
+                uploadData.append("oldFileName", user.profile_picture);
             }
 
-            const params = {
-                Bucket: "sidegig-images",
-                Key: newFileName,
-                Body: profilePic,
-            };
+            const s3Res = await fetch("/api/s3", {
+                method: "POST",
+                body: uploadData,
+            });
 
-            const res = await s3.upload(params).promise();
-            if (res) {
-                const resp = await createPicture(user.id.toString(), {
-                    profile_picture: newFileName,
-                });
-                if (resp) {
-                    setFileName("");
-                    setDisable(true);
-                    setDisabledStyle({ opacity: ".5" });
-                    window.dispatchEvent(new Event("auth-change"));
-                }
+            if (!s3Res.ok) {
+                throw new Error("S3 upload failed");
             }
+
+            const resp = await createPicture(user.id.toString(), {
+                profile_picture: newFileName,
+            });
+
+            if (resp) {
+                setFileName("");
+                setDisable(true);
+                setDisabledStyle({ opacity: ".5" });
+                window.dispatchEvent(new Event("auth-change"));
+                return { success: true };
+            }
+
+            return { success: false };
         } catch (error: unknown) {
             await errorLog({
                 error_message: `handleSubmit profile.tsx: ${error instanceof Error ? error.message : "Unknown error"
                     }`,
                 user: user ? user.id.toString() : "",
             });
-        } finally {
-            setLoading(false);
+            return { success: false };
         }
     };
 
-    const handleDelete = async (jobId: string) => {
-        try {
-            setSpin(true);
-            const resp = await deleteJob(jobId);
-            if (resp) {
-                setRender(!render);
+
+    const [_uploadState, uploadFormAction, isUploading] = useActionState(uploadPictureAction, null);
+
+
+    const [isDeleting, startTransition] = useTransition();
+
+    const handleDelete = (jobId: string) => {
+        startTransition(async () => {
+            try {
+                const resp = await deleteJob(jobId);
+                if (resp) {
+                    setRender((prev) => !prev);
+                }
+            } catch (error: unknown) {
+                await errorLog({
+                    error_message: `deleteJob profile.tsx: ${error instanceof Error ? error.message : "Unknown error"
+                        }`,
+                    user: user ? user.id.toString() : "",
+                });
             }
-        } catch (error: unknown) {
-            await errorLog({
-                error_message: `deleteJob profile.tsx: ${error instanceof Error ? error.message : "Unknown error"
-                    }`,
-                user: user ? user.id.toString() : "",
-            });
-        } finally {
-            setSpin(false);
-        }
+        });
     };
 
     return (
         <div className={styles["profile-parent"]}>
             <div className={styles["user-picture"]}>
                 <div className={styles["image-div"]}>
-                    <form action="POST" onSubmit={handleSubmit}>
+                    <form action={uploadFormAction}>
                         <label htmlFor="file-upload-input">
                             <AddAPhotoIcon
                                 className={styles["image-icon"]}
@@ -200,26 +182,28 @@ export default function Profile() {
                                 onChange={handleFileChange}
                             />
                             <p className={styles["image-name"]}>{fileName && fileName}</p>
-                            <button
-                                className={styles["image-btn"]}
-                                disabled={disable}
-                                style={disabledStyle}
-                            >
-                                {loading ? (
-                                    <TailSpin
-                                        height="20px"
-                                        width="46px"
-                                        color="red"
-                                        ariaLabel="tail-spin-loading"
-                                        radius="0"
-                                        strokeWidth="4"
-                                        visible={true}
-                                    />
-                                ) : (
-                                    "Submit"
-                                )}
-                            </button>
                         </label>
+
+                        <button
+                            type="submit"
+                            className={styles["image-btn"]}
+                            disabled={disable || isUploading}
+                            style={disabledStyle}
+                        >
+                            {isUploading ? (
+                                <TailSpin
+                                    height="20px"
+                                    width="46px"
+                                    color="red"
+                                    ariaLabel="tail-spin-loading"
+                                    radius="0"
+                                    strokeWidth="4"
+                                    visible={true}
+                                />
+                            ) : (
+                                "Submit"
+                            )}
+                        </button>
                     </form>
                 </div>
             </div>
@@ -249,7 +233,7 @@ export default function Profile() {
                                     />
                                 ) : (
                                     <img
-                                        src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"
+                                        src={`${process.env.NEXT_PUBLIC_DEFAULT_AVATAR}`}
                                         alt="user-pic"
                                         className={styles["profile-pic"]}
                                     />
@@ -264,10 +248,12 @@ export default function Profile() {
                                     {job.title}
                                 </p>
                                 <button
+                                    type="button"
                                     className={styles["delete-btn"]}
+                                    disabled={isDeleting}
                                     onClick={() => handleDelete(job.id.toString())}
                                 >
-                                    {spin ? (
+                                    {isDeleting ? (
                                         <TailSpin
                                             height="20px"
                                             width="46px"
@@ -298,5 +284,14 @@ export default function Profile() {
             </div>
             <div className={styles["right-aside"]}></div>
         </div>
+    );
+}
+
+
+export default function Profile() {
+    return (
+        <Suspense fallback={null}>
+            <ProfileContent />
+        </Suspense>
     );
 }

@@ -1,12 +1,12 @@
 "use client";
 
 import styles from "./page.module.css";
-import { useEffect, useState, } from "react";
+import { useEffect, useState, useTransition } from "react";
 import type { CSSProperties } from "react";
-import moment from "moment";
 import { createSavedJob, verifyUser, errorLog } from "../app/services/users";
 import { getJobs } from "../app/services/jobs";
-// import MessageModal from "@/components/MessageModal/MessageModal";
+import MessageModal from "@/app/components/MessageModal/MessageModal";
+import moment from "moment";
 
 interface Job {
   id: number;
@@ -29,8 +29,6 @@ interface CurrentUser {
   saved_jobs?: Array<{ id: number }>;
 }
 
-const DEFAULT_AVATAR =
-  "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png";
 
 export default function HomePage() {
   const [user, setUser] = useState<CurrentUser | null>(null);
@@ -38,8 +36,8 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
-  const [logInModalOpen, setLogInModalOpen] = useState(false);
   const [isDisabled, setIsDisabled] = useState<CSSProperties>({});
+
 
   const refreshUser = async () => {
     const current = await verifyUser();
@@ -69,9 +67,7 @@ export default function HomePage() {
         setUser(userResp ?? null);
       } catch (error) {
         await errorLog({
-          error_message: `getJobs page.tsx: ${error instanceof Error ? error.message : "Unknown error"
-            }`,
-          user: "",
+          error_message: `loadInitialData home: ${error instanceof Error ? error.message : "Unknown error"}`, user: "",
         });
       } finally {
         if (isMounted) setLoading(false);
@@ -79,10 +75,18 @@ export default function HomePage() {
     };
 
     loadInitialData();
+
+    const handleAuthChange = () => {
+      refreshUser();
+    };
+
+    window.addEventListener("auth-change", handleAuthChange);
+
     return () => {
       isMounted = false;
     };
   }, []);
+
 
   const handleClick = (job: Job) => {
     setSelectedJob(job);
@@ -90,30 +94,36 @@ export default function HomePage() {
     setIsMobileModalOpen(true);
   };
 
-  const handleSaveJob = async (job: Job) => {
-    try {
-      if (user) {
-        const resp = await verifyUser();
-        if (resp) {
-          const saved = await createSavedJob({
-            job_id: job.id.toString(),
-          });
-          if (saved) {
-            await refreshUser();
+  const [isSaving, startTransition] = useTransition();
+
+  const handleSaveJob = (job: Job) => {
+    startTransition(async () => {
+      try {
+        if (user) {
+          const resp = await verifyUser();
+          if (resp) {
+            const saved = await createSavedJob({
+              job_id: job.id.toString(),
+            });
+            if (saved) {
+              await refreshUser();
+            }
           }
+        } else {
+          window.dispatchEvent(new Event("open-login-modal"));
+          setIsMobileModalOpen(false);
         }
-      } else {
-        setIsMobileModalOpen(false);
-        setLogInModalOpen((prev) => !prev);
+      } catch (error) {
+        await errorLog({
+          error_message: `handleSaveJob home: ${error instanceof Error ? error.message : "Unknown error"
+            }`,
+          user: user ? user.id.toString() : "",
+        });
       }
-    } catch (error) {
-      await errorLog({
-        error_message: `handleSaveJob page.tsx: ${error instanceof Error ? error.message : "Unknown error"
-          }`,
-        user: user ? user.id.toString() : "",
-      });
-    }
+    });
   };
+
+
 
   if (loading) {
     return (
@@ -141,18 +151,15 @@ export default function HomePage() {
   }
 
   const renderJobDetailsContent = (currentJob: Job) => {
-    const isPostOwner =
-      user && currentJob?.user
-        ? user.id.toString() === currentJob.user.id.toString()
-        : false;
+    const isPostOwner = user && currentJob?.user
+      ? user.id.toString() === currentJob.user.id.toString()
+      : false;
     const isJobAlreadySaved = user?.saved_jobs?.some(
       (job) => job.id === currentJob.id
     );
-    const avatarSrc =
-      currentJob?.user?.profile_picture &&
-        currentJob.user.profile_picture.trim() !== ""
-        ? `${process.env.NEXT_PUBLIC_WS_PREFIX}/${currentJob.user.profile_picture}`
-        : DEFAULT_AVATAR;
+    const avatarSrc = currentJob?.user?.profile_picture
+      ? `${process.env.NEXT_PUBLIC_WS_PREFIX}/${currentJob.user.profile_picture}`
+      : process.env.NEXT_PUBLIC_DEFAULT_AVATAR;
 
     return (
       <div className={styles["parent-details"]}>
@@ -187,7 +194,7 @@ export default function HomePage() {
 
         {!isPostOwner && (
           <div className={styles["div-btn"]}>
-            {/* <MessageModal jobId={currentJob?.id?.toString() || ""} /> */}
+            <MessageModal jobId={currentJob?.id?.toString() || ""} />
             {isJobAlreadySaved ? (
               <button
                 className={styles["msg-btn"]}
@@ -198,17 +205,24 @@ export default function HomePage() {
                   opacity: "0.7",
                   color: "#666666",
                   border: "none",
-                }}
-              >
+                }}>
                 Saved <i className="fa fa-bookmark-o"></i>
               </button>
             ) : (
               <button
+                type="button"
                 className={styles["msg-btn"]}
                 onClick={() => handleSaveJob(currentJob)}
+                disabled={isSaving}
                 style={isDisabled}
               >
-                Save <i className="fa fa-bookmark-o"></i>
+                {isSaving ? (
+                  "Saving..."
+                ) : (
+                  <>
+                    Save <i className="fa fa-bookmark-o"></i>
+                  </>
+                )}
               </button>
             )}
           </div>
@@ -224,8 +238,7 @@ export default function HomePage() {
       <div className={styles["job-title"]}>
         {jobs.map((job) => (
           <div
-            className={`${styles.card} ${directActiveJob?.id === job.id ? styles.active : ""
-              }`}
+            className={`${styles.card} ${directActiveJob?.id === job.id ? styles.active : ""}`}
             key={job.id}
             onClick={() => handleClick(job)}
           >

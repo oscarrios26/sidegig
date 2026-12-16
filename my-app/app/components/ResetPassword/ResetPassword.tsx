@@ -1,14 +1,18 @@
 "use client";
 
 import styles from "./ResetPassword.module.css";
-import { useEffect, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { resetPasswordVerification, errorLog } from "@/app/services/users";
 import { TailSpin } from "react-loader-spinner";
 import Modal from "react-modal";
 
+interface ResetRequestState {
+    isError: boolean;
+    errorMsg: string;
+}
+
 export default function ResetPassword() {
     const [resetModal, setResetModal] = useState<boolean>(false);
-    const [loading, setLoading] = useState<boolean>(false);
     const [email, setEmail] = useState<string>("");
     const [modalMsg, setModalMsg] = useState<boolean>(false);
 
@@ -27,26 +31,32 @@ export default function ResetPassword() {
         setEmail("");
     };
 
-    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
+    const resetRequestAction = async (_prevState: ResetRequestState, formData: FormData): Promise<ResetRequestState> => {
+        const submittedEmail = ((formData.get("email") as string) ?? email).trim();
+
         try {
-            setLoading(true);
-            const resp = await resetPasswordVerification({ email: email });
+            const resp = await resetPasswordVerification({ email: submittedEmail });
             if (resp) {
                 setResetModal(false);
                 setEmail("");
                 setModalMsg(true);
+                return { isError: false, errorMsg: "" };
             }
+            return { isError: true, errorMsg: "Unable to send reset email." };
         } catch (error: unknown) {
             await errorLog({
-                error_message: `resetPasswordVerification ResetPasswordModal.tsx: ${error instanceof Error ? error.message : "Unknown error"
+                error_message: `handleSubmit ResetPassword.tsx: ${error instanceof Error ? error.message : "Unknown error"
                     }`,
-                user: email,
+                user: submittedEmail,
             });
-        } finally {
-            setLoading(false);
+            return {
+                isError: true,
+                errorMsg: "Email not found or server error. Please try again.",
+            };
         }
     };
+
+    const [resetState, formAction, isPending] = useActionState(resetRequestAction, { isError: false, errorMsg: "" });
 
     return (
         <div>
@@ -61,9 +71,12 @@ export default function ResetPassword() {
                 <div className={styles["modal-div-reset"]}>
                     <form
                         className={styles["credentials-form-reset"]}
-                        onSubmit={handleSubmit}
+                        action={formAction}
                     >
                         <p className={styles["reset-title"]}>Reset Password</p>
+                        {resetState.isError && (
+                            <p style={{ color: "red", fontSize: "14px" }}>{resetState.errorMsg}</p>
+                        )}
                         <input
                             type="email"
                             placeholder="email"
@@ -73,8 +86,12 @@ export default function ResetPassword() {
                             onChange={(event) => setEmail(event.target.value)}
                             name="email"
                         />
-                        <button className={styles["reset-btn"]}>
-                            {loading ? (
+                        <button
+                            type="submit"
+                            className={styles["reset-btn"]}
+                            disabled={isPending}
+                        >
+                            {isPending ? (
                                 <TailSpin
                                     height="23px"
                                     width="100%"
@@ -88,6 +105,7 @@ export default function ResetPassword() {
                             )}
                         </button>
                     </form>
+
                 </div>
             </Modal>
 

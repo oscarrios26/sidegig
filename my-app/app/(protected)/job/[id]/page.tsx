@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "./Job.module.css";
+import styles from "./job.module.css";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { getJob } from "@/app/services/jobs";
@@ -36,7 +36,7 @@ export default function Job() {
     useEffect(() => {
         const loadUser = () => {
             verifyUser()
-                .then((u) => setUser(u ?? null))
+                .then((user) => setUser(user ?? null))
                 .catch(() => setUser(null));
         };
 
@@ -57,8 +57,7 @@ export default function Job() {
                 }
             } catch (error: unknown) {
                 await errorLog({
-                    error_message: `getJob Job.tsx: ${error instanceof Error ? error.message : "Unknown error"
-                        }`,
+                    error_message: `fetchJobs job: ${error instanceof Error ? error.message : "Unknown error"}`,
                     user: user ? user.id.toString() : "",
                 });
             } finally {
@@ -84,7 +83,7 @@ export default function Job() {
                                     />
                                 ) : (
                                     <img
-                                        src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"
+                                        src={`${process.env.NEXT_PUBLIC_DEFAULT_AVATAR}`}
                                         alt="user-pic"
                                         className={styles["profile-pic"]}
                                     />

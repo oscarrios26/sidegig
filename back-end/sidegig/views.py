@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlencode
 from .serializers import (RegisterUserSerializer, JobSerializer, UserSerializer, ErrorLogsSerializer, JobMessageSerializer, ConversationSerializer)
 from .models import Job, ErrorLogs, JobApplicationMessage
 from rest_framework import viewsets, permissions, status
@@ -138,6 +139,8 @@ class PasswordResetViewSet(viewsets.ViewSet):
 
             frontend_url = os.environ.get('FRONTEND_URL', 'http://localhost:3000/')
             reset_link = f"{frontend_url.rstrip('/')}/reset-password/{user.id}/{token}"
+
+
             
             send_mail(
                 subject='Password Reset',

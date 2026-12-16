@@ -28,7 +28,7 @@ interface UpdatePassword {
 }
 
 interface SaveJob {
-    user: string
+    user?: string
     job_id: string
 }
 
