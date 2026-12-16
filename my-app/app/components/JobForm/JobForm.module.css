@@ -1,0 +1,117 @@
+.formjob-div {
+    display: flex;
+    width: 270px;
+    flex-direction: column;
+    margin-bottom: 70px;
+}
+
+.listjob-btn {
+    border: none;
+    background-color: rgb(59, 111, 176);
+    color: #fff;
+    font-size: 15px;
+    width: 100px;
+}
+
+.listjob-btn:hover {
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.form-text {
+    margin: 5px;
+    font-size: 15px;
+    padding: 3px;
+    border: 1px solid #ccc;
+}
+
+.select-country {
+    margin: 5px;
+    font-size: 15px;
+}
+
+.select-state {
+    margin: 5px;
+    font-size: 15px;
+}
+
+.post-job-p {
+    font-size: 35px;
+    margin: 0 auto;
+    margin-bottom: 30px;
+}
+
+.post-job-modal {
+    border-radius: 16px;
+    border: 1px solid #cbd5e1;
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    background-color: white;
+    width: 400px;
+    height: 480px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.post-job-btn {
+    width: 130px;
+    display: block;
+    margin: 0 auto;
+    font-size: 20px;
+    border-radius: 60px;
+    border: 1px solid rgb(91, 150, 233);
+    cursor: pointer;
+    background-color: rgb(59, 111, 176);
+    color: white;
+    margin-top: 30px;
+    padding: 3px 10px;
+}
+
+.exit-post-job {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    position: relative;
+}
+
+.exit-job-modal {
+    border: none;
+    background-color: white;
+    font-size: 20px;
+    margin-top: 30px;
+    margin-right: 15px;
+}
+
+.exit-job-modal:hover {
+    cursor: pointer;
+}
+
+.formjob-div input::-webkit-outer-spin-button,
+.formjob-div input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.formjob-div input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+.message {
+    display: flex;
+    justify-content: center;
+    height: 20px;
+    color: green;
+}
+
+@media (max-width: 768px) {
+    .post-job-modal {
+        width: 80%;
+        height: auto;
+        max-height: 90%;
+    }
+}
