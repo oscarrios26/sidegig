@@ -125,20 +125,69 @@
 
 @media (max-width: 768px) {
     .parent-modal-div {
-        width: 370px;
-        height: 600px;
+        width: 88%;
+        max-width: 320px;
+        height: 500px;
+        padding: 16px 18px 24px;
         box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
-        top: 55%;
+        top: 50%;
         left: 50%;
+        overflow-y: auto;
+        box-sizing: border-box;
+    }
+
+
+    .exit-login {
+        color: black;
+        top: 0;
+        right: 0;
+        font-size: 20px;
+    }
+
+    .login-title {
+        font-size: 1.8rem;
+        margin: 4px 0 16px 0;
+    }
+
+    .credentials-form {
+        width: 100%;
+    }
+
+    .password-wrapper-track {
+        position: relative;
+        width: 100%;
+        max-width: 250px;
+        display: flex;
+        justify-content: center;
     }
 
     .credentials-form .text {
+        width: 100%;
+        max-width: 250px;
+        height: 34px;
         font-size: 16px;
+        box-sizing: border-box;
     }
 
-    .eye {
-        position: absolute;
-        top: 225px;
-        right: 40px;
+    .text::placeholder {
+        font-size: 15px;
+    }
+
+    .div-errormsg {
+        height: auto;
+        min-height: 20px;
+        font-size: 13px;
+        text-align: center;
+    }
+
+    .logIn-btn {
+        font-size: 1rem;
+        padding: 6px 28px;
+        margin-top: 8px;
+    }
+
+    .sign-up-div {
+        margin-top: 18px;
+        font-size: 14px;
     }
 }

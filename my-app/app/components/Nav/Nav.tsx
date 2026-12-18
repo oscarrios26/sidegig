@@ -77,12 +77,18 @@ export default function Nav() {
             }
         };
 
+        const handleCloseNav = () => {
+            setIsMenuOpen(false);
+        };
+
         loadUser();
         window.addEventListener("auth-change", loadUser);
+        window.addEventListener("close-mobile-nav", handleCloseNav);
 
         return () => {
             isMounted = false;
             window.removeEventListener("auth-change", loadUser);
+            window.removeEventListener("close-mobile-nav", handleCloseNav);
         };
     }, []);
 

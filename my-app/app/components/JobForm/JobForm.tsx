@@ -95,6 +95,7 @@ export default function JobForm() {
     };
 
     const handleClick = () => {
+        window.dispatchEvent(new Event("close-mobile-nav"));
         setModal(!modal);
     };
 

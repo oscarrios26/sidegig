@@ -107,13 +107,27 @@ export default function HomePage() {
       refreshJobs();
     };
 
+    const handleOpenLoginModal = () => {
+      setIsMobileModalOpen(false);
+    };
+
+    const handleCloseMobileModal = () => {
+      setIsMobileModalOpen(false);
+    };
+
+
+
     window.addEventListener("auth-change", handleAuthChange);
     window.addEventListener("job-created", handleJobCreated);
+    window.addEventListener("open-login-modal", handleOpenLoginModal);
+    window.addEventListener("close-mobile-modal", handleCloseMobileModal);
 
     return () => {
       isMounted = false;
       window.removeEventListener("auth-change", handleAuthChange);
       window.removeEventListener("job-created", handleJobCreated);
+      window.removeEventListener("open-login-modal", handleOpenLoginModal);
+      window.removeEventListener("close-mobile-modal", handleCloseMobileModal);
     };
   }, []);
 
@@ -122,8 +136,13 @@ export default function HomePage() {
   const handleClick = (job: Job) => {
     setSelectedJob(job);
     setIsDisabled({});
-    setIsMobileModalOpen(true);
+    if (window.innerWidth <= 768) {
+      setIsMobileModalOpen(true);
+    } else {
+      setIsMobileModalOpen(false);
+    }
   };
+
 
   const [isSaving, startTransition] = useTransition();
 
@@ -294,9 +313,10 @@ export default function HomePage() {
           : null}
       </div>
 
-      {isMobileModalOpen && directActiveJob && (
+      {directActiveJob && (
         <div
           className={styles["mobile-detail-modal-overlay"]}
+          style={{ display: isMobileModalOpen ? "flex" : "none" }}
           onClick={() => setIsMobileModalOpen(false)}
         >
           <div
@@ -315,6 +335,7 @@ export default function HomePage() {
           </div>
         </div>
       )}
+
     </div>
   );
 }

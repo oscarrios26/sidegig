@@ -134,6 +134,12 @@ export default function SignUp() {
                     isOpen={modal}
                     onRequestClose={handleClick}
                     className={styles["parent-modal-signup"]}
+                    style={{
+                        overlay: {
+                            backgroundColor: "transparent",
+                            zIndex: 2001,
+                        },
+                    }}
                 >
                     <div className={styles["exit-signup"]} onClick={handleCloseAll}>
                         X
