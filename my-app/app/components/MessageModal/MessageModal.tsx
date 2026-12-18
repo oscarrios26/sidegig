@@ -93,6 +93,7 @@ export default function MessageModal({ jobId, btnStyle }: MessageModalProps) {
             if (resp) {
                 setUserId(resp.id.toString());
                 setMessage({ job_id: jobId || "", body: "" });
+                window.dispatchEvent(new Event("close-mobile-modal"));
                 setIsModalOpen(true);
             } else {
                 setIsModalOpen(false);
@@ -125,6 +126,12 @@ export default function MessageModal({ jobId, btnStyle }: MessageModalProps) {
                 isOpen={isModalOpen}
                 onRequestClose={handleExit}
                 className={styles.messageModal}
+                style={{
+                    overlay: {
+                        backgroundColor: "rgba(0, 0, 0, 0.5)",
+                        zIndex: 2000,
+                    },
+                }}
             >
                 <p className={styles["exit-message-modal"]} onClick={handleExit}>
                     X

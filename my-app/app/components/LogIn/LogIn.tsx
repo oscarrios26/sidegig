@@ -112,6 +112,12 @@ export default function LogIn() {
                     isOpen={open}
                     onRequestClose={handleClose}
                     className={styles["parent-modal-div"]}
+                    style={{
+                        overlay: {
+                            backgroundColor: "rgba(0, 0, 0, 0.5)",
+                            zIndex: 2000,
+                        },
+                    }}
                 >
                     <div className={styles["exitlogin-div"]}>
                         <button className={styles["exit-login"]} onClick={handleClose}>

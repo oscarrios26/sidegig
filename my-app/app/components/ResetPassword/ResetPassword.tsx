@@ -64,6 +64,12 @@ export default function ResetPassword() {
                 isOpen={resetModal}
                 onRequestClose={handleExitModal}
                 className={styles["reset-modal-div"]}
+                style={{
+                    overlay: {
+                        backgroundColor: "rgba(0, 0, 0, 0.5)",
+                        zIndex: 2000,
+                    },
+                }}
             >
                 <button className={styles["exit-reset"]} onClick={handleExitModal}>
                     X
@@ -113,6 +119,12 @@ export default function ResetPassword() {
                 isOpen={modalMsg}
                 onRequestClose={() => setModalMsg(false)}
                 className={styles["modal-msg"]}
+                style={{
+                    overlay: {
+                        backgroundColor: "rgba(0, 0, 0, 0.5)",
+                        zIndex: 2000,
+                    },
+                }}
             >
                 <div className={styles["modal-div-reset"]}>
                     <button

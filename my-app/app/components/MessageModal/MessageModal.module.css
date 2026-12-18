@@ -12,6 +12,7 @@
     outline: none;
 }
 
+
 .exit-message-modal {
     font-size: 20px;
     position: relative;
@@ -46,6 +47,7 @@
 
 .msg-btn,
 .message-btn {
+    width: 170px;
     margin-top: 15px;
     padding: 10px 36px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -243,33 +245,145 @@
     outline: none;
 }
 
-@media (max-width: 768px) {
+@media (min-width: 601px) and (max-width: 1366px) {
     .messageModal {
-        width: 80%;
-        border-radius: 16px;
-        border: 1px solid #cbd5e1;
-        box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
-        padding: 10px;
+        width: 400px;
+        height: auto;
+        min-height: 440px;
+        max-height: 85dvh;
+        padding: 20px 28px 32px;
         box-sizing: border-box;
+        overflow-y: auto;
+    }
+
+    .messageModal form {
+        width: 100%;
     }
 
     .exit-message-modal {
-        font-size: 20px;
-        position: relative;
-        left: 305px;
-        top: -20px;
+        display: flex;
+        justify-content: flex-end;
+        width: 100%;
+        position: static;
+        margin: 0;
+        font-size: 22px;
+        color: black;
+    }
+
+    .parent-comment-div {
+        height: auto;
+        margin-top: 8px;
+        width: 100%;
+    }
+
+    .p-send-message {
+        font-size: 1.75rem;
+        margin: 4px 0 18px;
+        text-align: center;
+    }
+
+    .textarea {
+        width: 100%;
+        margin-top: 0;
+        margin-bottom: 22px;
     }
 
     .msg-text {
         border: 1px solid #ccc;
+        border-radius: 10px;
         font-size: 16px;
         width: 100%;
+        height: 220px;
+        padding: 14px;
+        box-sizing: border-box;
+        display: block;
+        resize: vertical;
+    }
+
+    .msg-btn,
+    .message-btn {
+        margin-top: 6px;
+        width: 190px;
+    }
+}
+
+@media (min-width: 601px) and (max-width: 1366px) and (max-height: 550px) {
+    .messageModal {
+        min-height: auto;
+        max-height: 88dvh;
+        padding: 14px 24px 20px;
+    }
+
+    .msg-text {
+        height: 120px;
+    }
+}
+
+
+@media (max-width: 600px) {
+    .messageModal {
+        width: 88%;
+        max-width: 320px;
+        height: auto;
+        max-height: 82dvh;
+        border-radius: 16px;
+        border: 1px solid #cbd5e1;
+        box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+        padding: 14px 18px 24px;
+        overflow-y: auto;
+        box-sizing: border-box;
+    }
+
+    .exit-message-modal {
+        display: flex;
+        justify-content: flex-end;
+        width: 100%;
+        position: static;
+        margin: 0;
+        font-size: 20px;
+        color: black;
+    }
+
+    .parent-comment-div {
+        height: auto;
+        margin-top: 12px;
+        width: 100%;
+    }
+
+    .p-send-message {
+        font-size: 1.5rem;
+        margin: 4px 0 12px;
+        text-align: center;
+    }
+
+    .textarea {
+        width: 100%;
+        margin-top: 0;
+        margin-bottom: 14px;
+    }
+
+    .msg-text {
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 16px;
+        width: 100%;
+        height: 110px;
         box-sizing: border-box;
         display: block;
         resize: vertical;
     }
 
     .msg-text::placeholder {
-        font-size: 16px;
+        font-size: 15px;
+    }
+
+    .msg-btn,
+    .message-btn {
+        margin-top: 0;
+    }
+
+    .modal_wrapper .modal {
+        width: 85%;
+        max-width: 300px;
     }
 }

@@ -110,8 +110,51 @@
 
 @media (max-width: 768px) {
     .post-job-modal {
-        width: 80%;
+        width: 88%;
+        max-width: 320px;
+        height: 550px;
+        max-height: 82dvh;
+        padding: 14px 18px 24px;
+        overflow-y: auto;
+        box-sizing: border-box;
+        outline: none;
+    }
+
+    .exit-job-modal {
+        margin-top: 10;
+        margin-right: -5;
+        font-size: 20px;
+        color: black
+    }
+
+    .post-job-p {
+        font-size: 1.8rem;
+        margin: 4px auto 14px;
+    }
+
+    .form-text,
+    .select-country,
+    .select-state {
+        width: 100%;
+        margin: 5px 0;
+        padding: 7px 8px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        box-sizing: border-box;
+    }
+
+    .post-job-btn {
+        width: 130px;
+        font-size: 1rem;
+        padding: 6px 14px;
+        margin-top: 14px;
+    }
+
+    .message {
         height: auto;
-        max-height: 90%;
+        min-height: 20px;
+        font-size: 13px;
+        text-align: center;
     }
 }

@@ -28,7 +28,7 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-fallback-local-key-ch
 DEBUG = os.environ.get('DEBUG', 'False').lower() in ('true', '1', 't')
 AUTH_USER_MODEL = 'sidegig.User'
 
-ALLOWED_HOSTS = ['192.168.1.90', 'localhost', '127.0.0.1', '://herokuapp.com', 'sidegig-f084f765969c.herokuapp.com',]
+ALLOWED_HOSTS = ['192.168.1.90', 'localhost', '127.0.0.1', '://herokuapp.com', 'sidegig-f084f765969c.herokuapp.com', '192.168.1.91']
 
 
 INSTALLED_APPS = [
@@ -186,6 +186,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:8000",
     "http://192.168.1.90:3000",
+    "http://192.168.1.91:3000",
     "https://sidegig-app.netlify.app"
 ]
 

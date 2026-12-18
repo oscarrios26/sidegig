@@ -277,6 +277,39 @@
     }
 }
 
+@media (min-width: 769px) and (max-width: 1024px) and (orientation: portrait) {
+    .profile-parent {
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        width: 100%;
+        padding: 0 32px;
+        margin-top: 120px;
+        gap: 28px;
+    }
+
+    .user-picture {
+        width: 100%;
+        max-width: 640px;
+        min-width: 0;
+        padding: 28px 32px;
+    }
+
+    .user-jobs {
+        width: 100%;
+        max-width: 640px;
+        min-width: 0;
+        max-height: none;
+        overflow-y: visible;
+        padding-right: 0;
+    }
+
+    .right-aside {
+        display: none;
+    }
+}
+
+
 @media (max-width: 768px) {
     .profile-parent {
         flex-direction: column;
