@@ -1,16 +1,27 @@
 import { NextResponse } from "next/server";
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 
-const s3Client = new S3Client({
-    region: process.env.MY_AWS_REGION!,
-    credentials: {
-        accessKeyId: process.env.MY_AWS_ACCESS_KEY_ID!,
-        secretAccessKey: process.env.MY_AWS_SECRET_ACCESS_KEY!,
-    },
-});
+function getS3Client() {
+    const region = process.env.MY_AWS_REGION;
+    const accessKeyId = process.env.MY_AWS_ACCESS_KEY_ID;
+    const secretAccessKey = process.env.MY_AWS_SECRET_ACCESS_KEY;
+
+    if (!region || !accessKeyId || !secretAccessKey) {
+        throw new Error("Missing required AWS environment variables");
+    }
+
+    return new S3Client({
+        region,
+        credentials: {
+            accessKeyId,
+            secretAccessKey,
+        },
+    });
+}
 
 export async function POST(request: Request) {
     try {
+        const s3Client = getS3Client();
         const formData = await request.formData();
         const file = formData.get("file") as File | null;
         const fileName = formData.get("fileName") as string | null;
