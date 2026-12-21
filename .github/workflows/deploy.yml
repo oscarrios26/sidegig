@@ -33,7 +33,7 @@ jobs:
       - name: Run Django system checks
         run: python manage.py check
         env:
-          SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+          SECRET_KEY: "ci-only-dummy-secret-key-not-used-in-prod"
           DEBUG: "False"
 
       - name: Deploy Django subdirectory to Heroku
