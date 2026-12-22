@@ -114,7 +114,7 @@ function JobContent() {
                     <div className={styles["btn-div"]}>
                         {user && job.user?.id !== user.id && (
                             <MessageModal
-                                btnStyle={{ padding: "3px 30px" }}
+                                btnStyle={{ padding: "6px 30px" }}
                                 jobId={job.id.toString()}
                             />
                         )}

@@ -64,7 +64,6 @@
     transition: color 0.15s ease;
 }
 
-
 .p-job-city {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: #475569;
@@ -84,20 +83,6 @@
     justify-content: flex-end;
     align-items: center;
     flex-shrink: 0;
-}
-
-.trash-div :global(.fa-trash-o) {
-    font-size: 20px;
-    color: #94a3b8;
-    padding: 10px;
-    border-radius: 50%;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.trash-div :global(.fa-trash-o):hover {
-    color: #ef4444;
-    background-color: #fef2f2;
 }
 
 .hr-jobs {
@@ -153,7 +138,8 @@
 }
 
 .trash-btn {
-    background-color: #ffffff;
+    background-color: transparent;
+    color: black;
     border: none;
     padding: 6px;
     border-radius: 50%;
@@ -166,7 +152,6 @@
 .trash-btn:disabled {
     cursor: not-allowed;
 }
-
 
 @media (max-width: 768px) {
     .main-div {
@@ -228,7 +213,7 @@
     .saved-jobs-div {
         flex-grow: 1;
         min-width: 0;
-        padding-right: 28px;
+        padding-right: 36px;
     }
 
     .p-job-title {
@@ -257,22 +242,8 @@
 
     .trash-div {
         position: absolute;
-        top: 8px;
-        right: -90px;
+        top: 12px;
+        right: 12px;
         z-index: 2;
-    }
-
-    .trash-div :global(.fa-trash-o) {
-        font-size: 19px;
-        color: #94a3b8;
-        padding: 12px;
-        border-radius: 50%;
-        transition: all 0.2s ease;
-        -webkit-tap-highlight-color: transparent;
-    }
-
-    .trash-div :global(.fa-trash-o):active {
-        color: #ef4444;
-        background-color: #fef2f2;
     }
 }
