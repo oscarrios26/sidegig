@@ -2,7 +2,7 @@ name: CI/CD Sidegig (Django + Next.js)
 
 on:
   push:
-    branches: [master, osc-dev]
+    branches: [osc-dev]
   pull_request:
     branches: [master]
 
