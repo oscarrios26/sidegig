@@ -8,7 +8,7 @@ A full-stack local gig-marketplace web application where users can post odd jobs
 
 ## Screenshots
 
-| Login & Sign Up | Main Feed & Listings | Post & Messaging Forms | Saved Jobs & Inbox |
+| Login & Sign Up | Main Feed & Profile | Post & Messaging Forms | Saved Jobs & Inbox |
 | :---: | :---: | :---: | :---: |
 | <img width="220" alt="Sign In Modal" src="https://github.com/user-attachments/assets/db229152-52e0-4c48-851c-e08aa8be9cfe" /> <br> <img width="220" alt="Sign Up Modal" src="https://github.com/user-attachments/assets/5cb95862-c160-4e90-aa72-f7f2c838f603" /> | <img width="220" alt="Job Listing Details" src="https://github.com/user-attachments/assets/7ba3746f-1904-439b-b301-1da4f28daef6" /> <br> <img width="220" alt="User Profile & Posted Gigs" src="https://github.com/user-attachments/assets/ceedc140-0c1b-4e8f-a082-b27430763732" /> | <img width="220" alt="Post a Job Form" src="https://github.com/user-attachments/assets/8dfeb90c-e281-4e03-acaf-234b121a3c33" /> <br> <img width="220" alt="Send Message Modal" src="https://github.com/user-attachments/assets/a0683130-4876-415d-8030-0624675d7170" /> | <img width="220" alt="Saved Jobs Page" src="https://github.com/user-attachments/assets/47175854-0775-4a8f-8e6a-58f8ed988a26" /> <br> <img width="220" alt="Inbox & Direct Messages" src="https://github.com/user-attachments/assets/a6f48633-3942-4a3a-9041-4436541098c7" /> |
 
