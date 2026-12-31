@@ -1,6 +1,7 @@
 # SideGig
 
-A full-stack local gig-marketplace web application where users can post odd jobs, browse local listings, save gigs, and message posters directly.
+A full-stack gig platform built with Next.js and Django, enabling users to create and manage odd job listings, save gigs for later, and connect directly through an integrated messaging system.
+
 
 **[Live App](https://sidegig-app.netlify.app/)** • **[GitHub Repository](https://github.com/oscarrios26/sidegig)**
 
