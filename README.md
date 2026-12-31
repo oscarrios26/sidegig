@@ -8,17 +8,25 @@ A full-stack local gig-marketplace web application where users can post odd jobs
 
 ## Screenshots
 
-| Login & Sign Up | Main Feed & Listings | Post & Messaging Forms |
-| :---: | :---: | :---: |
-| *Add Login & Sign Up screenshots* | *Add Main Feed & Profile screenshots* | *Add Job Form & Message Modal screenshots* |
+| Login & Sign Up | Main Feed & Listings | Post & Messaging Forms | Saved Jobs & Inbox |
+| :---: | :---: | :---: | :---: |
+| <img width="642" height="1389" alt="IMG_3137" src="https://github.com/user-attachments/assets/db229152-52e0-4c48-851c-e08aa8be9cfe" /> <br>
+<img width="642" height="1389" alt="IMG_3138" src="https://github.com/user-attachments/assets/5cb95862-c160-4e90-aa72-f7f2c838f603" />
+
+| <img width="642" height="1389" alt="IMG_3140" src="https://github.com/user-attachments/assets/7ba3746f-1904-439b-b301-1da4f28daef6" /> <br>
+<img width="642" height="1389" alt="IMG_3146" src="https://github.com/user-attachments/assets/ceedc140-0c1b-4e8f-a082-b27430763732" />
+
+ | <img width="642" height="1389" alt="IMG_3145" src="https://github.com/user-attachments/assets/8dfeb90c-e281-4e03-acaf-234b121a3c33" />
+ | *Add Saved Jobs & Inbox screenshots* |
 
 ---
+
 
 ## Features
 
 * **Authentication & Account Verification:** Secure user registration, email verification links, password reset flows, and JWT-based authentication.
 * **Gig Listings (CRUD):** Create, browse, update, and delete local gig postings with pay rates, descriptions, and city/state details.
-* **Location-Aware Discovery:** Filter and view gigs tailored to the user's location.
+* **Location Detection:** Requests browser location permissions to detect the user's current city and state.
 * **Saved Gigs:** Bookmark job listings to a personal saved list for quick access.
 * **Direct User Messaging:** In-app messaging system allowing applicants and job posters to communicate directly.
 * **Cloud Media Uploads:** Profile picture uploads stored and served via AWS S3.
