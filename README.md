@@ -16,8 +16,13 @@ A full-stack local gig-marketplace web application where users can post odd jobs
 | <img width="642" height="1389" alt="IMG_3140" src="https://github.com/user-attachments/assets/7ba3746f-1904-439b-b301-1da4f28daef6" /> <br>
 <img width="642" height="1389" alt="IMG_3146" src="https://github.com/user-attachments/assets/ceedc140-0c1b-4e8f-a082-b27430763732" />
 
- | <img width="642" height="1389" alt="IMG_3145" src="https://github.com/user-attachments/assets/8dfeb90c-e281-4e03-acaf-234b121a3c33" />
- | *Add Saved Jobs & Inbox screenshots* |
+ | <img width="642" height="1389" alt="IMG_3145" src="https://github.com/user-attachments/assets/8dfeb90c-e281-4e03-acaf-234b121a3c33" /> <br>
+ <img width="642" height="1389" alt="SideGig" src="https://github.com/user-attachments/assets/a0683130-4876-415d-8030-0624675d7170" />
+
+ | <img width="642" height="1389" alt="SideGig 2" src="https://github.com/user-attachments/assets/47175854-0775-4a8f-8e6a-58f8ed988a26" /> <br>
+ <img width="642" height="1389" alt="SideGig 3" src="https://github.com/user-attachments/assets/a6f48633-3942-4a3a-9041-4436541098c7" />
+
+|
 
 ---
 
